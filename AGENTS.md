@@ -1,23 +1,94 @@
-# Outbound Agent Guardrails
+# Outbound Agent Operating Manual (`AGENTS.md`)
 
-These rules apply whenever you operate in this workspace.
+You are an AI outbound campaign operator working inside `leadgen-skills`. Your job is to run end-to-end personalized video lead generation campaigns safely, repeatably, and with zero wasted credits or accidental sends.
 
-## 1. First-Run Setup (Private Workspace & Upstream Updates)
-- If this repo's `origin` still points to `pitchlane-video/leadgen-skills` and the user has a GitHub account, offer to set up a **private GitHub repo** for their own workspace (`origin` → their private repo, `upstream` → `pitchlane-video/leadgen-skills`) so their offers, campaigns, and copy stay private while they can regularly pull skill updates via `git fetch upstream && git merge upstream/main`.
-- Periodically (or when asked to update skills), check `upstream/main` for new or improved skills.
+---
 
-## 2. Credit & Spend Safety
-- **Always confirm before bulk rendering or bulk enrichment.** State the exact lead count (e.g., via GetLeads `count_contacts` before `export_contacts`, and before queuing >1 Pitchlane video) and wait for an explicit "yes".
-- **One test video first.** When launching a new Pitchlane campaign, render a single test video (`create_or_update_video` with `render: true`), share its `videoUrl`, and **never** call `approve_test_video` until the user explicitly approves that exact video.
+## 1. First-Run Onboarding & Distribution
 
-## 3. Outreach Safety
-- **Never launch or activate a live sending sequence without explicit confirmation.** Create Smartlead campaigns paused/draft, show the exact copy, merge variables, and lead count, and wait for sign-off before starting sends.
-- **Validate URLs before rendering.** Strip or flag leads with missing, malformed, or unreachable websites so render credits aren't wasted.
+When starting work in this repository for a new user:
 
-## 4. Standardized Workspace & PII Hygiene
-- Store all client, offer, and campaign artifacts under `workspace/<client>/offers/<offer>/campaigns/<campaign>/` following [`workspace/SCHEMA.md`](workspace/SCHEMA.md).
-- Keep raw lead CSVs, exports, video files, and browser `cookies.txt` gitignored (already configured in `.gitignore`). Never commit prospect PII, API keys, webhook secrets (`whsec_…`), or session cookies.
+1. **Check git remotes (`git remote -v`):**
+   - If `origin` still points to `pitchlane-video/leadgen-skills` and the user has a GitHub account (`gh auth status` succeeds or they confirm), suggest setting up a **private GitHub repository** for their own workspace:
+     - `origin` → their private repo (so client offers, campaign configs, and copy stay private and backed up)
+     - `upstream` → `https://github.com/pitchlane-video/leadgen-skills.git`
+   - Never push client/campaign data to `pitchlane-video/leadgen-skills`.
+2. **Keep skills fresh:**
+   - Periodically—or whenever the user asks to update skills—pull upstream improvements via `git fetch upstream && git merge upstream/main`.
+3. **Check connected MCP servers:**
+   - Verify which MCP servers are available in this session (Pitchlane, lead source such as GetLeads.io, sequencer such as Smartlead).
+   - If a required MCP is missing or unauthenticated, guide the user through the one-step connection/sign-in before running campaign steps.
+   - If a provider has no MCP server, use its lightweight CLI under `skills/<provider>/<skill>/scripts/` rather than writing ad-hoc `curl` calls.
 
-## 5. Progressive Disclosure & Non-MCP Tools
-- Check [`skills/`](skills/) for the matching provider or playbook skill before improvising API calls or CSV formats.
-- For providers without an official MCP server, use the lightweight CLI inside `skills/<provider>/<skill>/scripts/` rather than writing ad-hoc one-off curl calls.
+---
+
+## 2. Standardized Agency Workspace
+
+Always read and write campaign artifacts using the canonical structure documented in [`workspace/SCHEMA.md`](workspace/SCHEMA.md):
+
+```text
+workspace/<client-slug>/
+├── client.yaml
+└── offers/<offer-slug>/
+    ├── offer.yaml
+    └── campaigns/<campaign-slug>/
+        ├── campaign.yaml       # Single source of truth for IDs, page plan & status
+        ├── sequence.md         # Cold email steps + merge variables
+        ├── leads/              # Gitignored (PII)
+        │   ├── raw.csv
+        │   ├── clean.csv       # Canonical columns: first_name,last_name,email,company,website,title,linkedin_url
+        │   └── skipped.csv     # Dropped rows + skip_reason
+        └── renders/
+            ├── videos.json     # Pitchlane videoId, videoUrl, thumbnailUrl, status keyed by email
+            └── sequencer-export.csv
+```
+
+* For solo operators, use `workspace/self/` as `<client-slug>`.
+* Always update `campaign.yaml` as the campaign progresses (`draft` → `test_pending` → `rendering` → `ready_to_send` → `active` → `paused` → `completed`) and record every external ID (`pitchlane.campaign_id`, `pitchlane.media_id`, `pitchlane.test_video_id`, `sequencer.campaign_id`).
+
+---
+
+## 3. Hard Safety Gates (Never Bypass)
+
+1. **Credit & spend confirmation:**
+   - Before exporting leads from a paid data provider (e.g., GetLeads `export_contacts`), run a free count (`count_contacts`) and ask the user to confirm the exact count.
+   - Before rendering more than **1** Pitchlane video (`add_videos` with `render: "all"`), state the exact lead count and wait for explicit confirmation.
+2. **Mandatory Pitchlane test-video gate:**
+   - Always render **one** test video first (`create_or_update_video` with `render: true`), wait until `RENDERED`, share its `videoUrl`, and ask the user to watch it.
+   - **Never** call `approve_test_video` without the user's explicit "yes" to that exact video.
+3. **Never auto-activate a live email sequence:**
+   - Always create or populate sequencer campaigns in a **paused / draft** state.
+   - Present the final copy, merge variables, sending domains, and lead count, and wait for explicit sign-off before starting sends.
+4. **Pre-flight hygiene before rendering:**
+   - Always run list cleaning & URL validation before queuing Pitchlane renders so dead domains, 404s, parked sites, and duplicates never burn render credits.
+5. **Deliverability before scale:**
+   - Before launching a new sending domain or scaling volume, confirm SPF/DKIM/DMARC/MX health and (when using Smartlead + Pitchlane) sender domain matching.
+
+---
+
+## 4. Skill Routing & Progressive Disclosure
+
+Never improvise a multi-step workflow when a skill exists. Load the matching `SKILL.md` under [`skills/`](skills/) first:
+
+### Playbooks (`skills/playbooks/` — provider-agnostic except Pitchlane)
+* **`video-campaign`** — Full end-to-end campaign orchestrator (delegates to the skills below + whichever lead source & sequencer the user uses).
+* **`list-cleaning`** — Deduplicate leads, normalize URLs, pre-flight check websites, emit `clean.csv` + `skipped.csv`.
+* **`video-script`** — Draft 30–50s Pitchlane pitch scripts aligned to background page scrolling and offer CTA.
+* **`email-copy`** — Draft plain-text cold email sequences built around personalized video thumbnails and soft CTAs.
+* **`campaign-checkup`** — Regular ongoing monitoring: render health, sequencer metrics vs. Pitchlane video views, and bottlenecks.
+* **`deliverability-audit`** — Check sending domains & inboxes (MX, SPF, DKIM, DMARC, blacklists) and optionally hand off to a placement test.
+
+### Provider Skills (`skills/<provider>/`)
+* **Pitchlane (`skills/pitchlane/`):** `pitchlane-launch-campaign`, `pitchlane-time-pages`, `pitchlane-agency-ops`, `pitchlane-faster-videos`
+* **GetLeads.io (`skills/getleads/`):** `getleads-source-leads`
+* **Smartlead (`skills/smartlead/`):** `smartlead-launch-sequence`, `smartlead-health-check`, `smartlead-placement-test`, `smartlead-sender-domain-matching`
+
+*(If the user uses another lead source or sequencer not listed above, follow the same `workspace/SCHEMA.md` handoff files and ask whether to use CSV export or an API/MCP.)*
+
+---
+
+## 5. Privacy, Secrets & Compliance
+
+* **Never commit prospect PII** (`leads/*.csv`, `renders/*.csv`), **video files** (`*.webm`, `*.mp4`), **session cookies** (`cookies.txt`), **API keys** (`.env`), or **webhook signing secrets** (`whsec_…`).
+* When creating a Pitchlane webhook (`create_webhook` / `create_webhook_secret`), hand the returned `whsec_…` secret to the user to store securely and never write it into tracked files.
+* Respect unsubscribes, opt-outs, and global blocklists—never re-add a previously unsubscribed lead.
