@@ -1,0 +1,4 @@
+first_name,last_name,email,company,website
+Alex,Rivera,alex@example-saas.test,Example SaaS,https://mozilla.org
+Jordan,Lee,jordan@acme-dev.test,Acme Dev,https://python.org
+Sam,Patel,sam@northstar-labs.test,Northstar Labs,https://rust-lang.org

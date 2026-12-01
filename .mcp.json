@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "pitchlane": {
+      "type": "http",
+      "url": "https://mcp.pitchlane.com/mcp"
+    },
+    "getleads": {
+      "type": "http",
+      "url": "https://mcp.getle.ad/mcp"
+    },
+    "smartlead": {
+      "type": "http",
+      "url": "https://mcp.smartlead.ai/mcp"
+    }
+  }
+}

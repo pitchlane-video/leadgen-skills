@@ -1,0 +1,29 @@
+name: Run Skill Evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      skill_path:
+        description: "Optional skill path (e.g. skills/pitchlane/launch-campaign). Leave empty to run all."
+        required: false
+        default: ""
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Promptfoo evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -n "${{ inputs.skill_path }}" ]; then
+            bun run eval -- "${{ inputs.skill_path }}"
+          else
+            bun run eval
+          fi
