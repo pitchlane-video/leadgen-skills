@@ -1,0 +1,34 @@
+name: Trigger Skills Site Rebuild
+
+# Fires a workflow_dispatch event on pitchlane-video/pitchlane using a fine-grained
+# token scoped ONLY to `Actions: write` (zero `Contents` read or write access).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deploy-skills-site.yml in pitchlane-monorepo
+        env:
+          DISPATCH_TOKEN: ${{ secrets.SKILLS_SITE_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$DISPATCH_TOKEN" ]; then
+            echo "SKILLS_SITE_DISPATCH_TOKEN is not set yet; skipping skills.pitchlane.com rebuild."
+            exit 0
+          fi
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/pitchlane-video/pitchlane/actions/workflows/deploy-skills-site.yml/dispatches" \
+            -d "{\"ref\":\"main\",\"inputs\":{\"leadgen_skills_sha\":\"${GITHUB_SHA}\"}}"
+          echo "Dispatched deploy-skills-site.yml for SHA ${GITHUB_SHA}."
