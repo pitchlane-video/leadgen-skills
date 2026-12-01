@@ -1,5 +1,5 @@
 # GetLeads Skills
 
-Community baseline skills for [GetLeads](https://getle.ad) (`https://mcp.getle.ad/mcp`).
+Community baseline skills for [GetLeads.io](https://getleads.io) (`https://app.getleads.io/api/mcp`).
 
-> **Are you on the GetLeads team?** Open a PR to claim `/skills/getleads/` in [`.github/CODEOWNERS`](../../.github/CODEOWNERS) and mark these skills as `status: official`.
+> **Are you on the GetLeads.io team?** Open a PR to claim `/skills/getleads/` in [`.github/CODEOWNERS`](../../.github/CODEOWNERS) and mark these skills as `status: official`.

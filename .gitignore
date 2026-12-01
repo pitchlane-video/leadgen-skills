@@ -11,10 +11,11 @@ cookies.txt
 *cookies*.txt
 *cookies*.json
 
-# Prospect PII & real campaign data (keep example fixtures committed)
-workspace/**/leads*.csv
-!workspace/example-campaign/leads-sample.csv
-workspace/**/export*.csv
+# Prospect PII, real lead exports & video binaries
+# (YAML campaign configs and sequence.md ARE tracked cleanly in private workspaces)
+workspace/**/leads/*.csv
+!workspace/example-client/**/leads/*.csv
+workspace/**/renders/*.csv
 workspace/**/raw/
 workspace/**/output/
 *.webm

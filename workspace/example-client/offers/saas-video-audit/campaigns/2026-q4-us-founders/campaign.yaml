@@ -1,0 +1,22 @@
+slug: 2026-q4-us-founders
+status: draft
+source:
+  provider: getleads
+  query_summary: "US SaaS Founders, 10-50 employees (sample fixture)"
+  exported_count: 3
+  clean_count: 3
+pitchlane:
+  campaign_id: null
+  media_id: null
+  test_video_id: null
+  test_video_approved: false
+  pages:
+    - type: lead_url
+      template: website
+      duration_seconds: 18
+    - type: url
+      url: https://pitchlane.com/
+sequencer:
+  provider: smartlead
+  campaign_id: null
+  sync_mode: mcp

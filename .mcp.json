@@ -6,7 +6,7 @@
     },
     "getleads": {
       "type": "http",
-      "url": "https://mcp.getle.ad/mcp"
+      "url": "https://app.getleads.io/api/mcp"
     },
     "smartlead": {
       "type": "http",

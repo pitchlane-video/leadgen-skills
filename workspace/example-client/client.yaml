@@ -1,0 +1,14 @@
+slug: example-client
+name: Example Agency Client
+website: https://pitchlane.com
+pitchlane:
+  folder_id: null
+smartlead:
+  client_id: null
+sending_domains:
+  - outreach-example.test
+voice:
+  tone: concise, peer-to-peer, plain text
+  avoid:
+    - hype words
+    - long paragraphs
