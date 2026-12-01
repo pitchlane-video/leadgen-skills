@@ -10,7 +10,7 @@ Instead of stitching together CSV exports, video renders, and email sequencers b
 
 No terminal setup or config editing required. Open **Claude Code**, **Cursor**, or **Codex** and paste this:
 
-> Help me get set up with `github.com/pitchlane-video/leadgen-skills`. Interview me one quick step at a time to gather what you need:
+> Help me get set up with `github.com/pitchlane-video/leadgen-skills` (install the skills with `npx skills add pitchlane-video/leadgen-skills` or clone the repo and work inside it). Interview me one quick step at a time to gather what you need:
 > 1. Whether I'm running outbound for myself or for agency clients (and my first brand/offer + ICP).
 > 2. Which tools I use for lead sourcing and email sending (e.g. GetLeads.io, Pitchlane, Smartlead) so you can connect their MCPs and walk me through signing in.
 > 3. Whether I have a GitHub account so you can set up a private copy of this repo for my campaigns with `upstream` pointed here for skill updates.

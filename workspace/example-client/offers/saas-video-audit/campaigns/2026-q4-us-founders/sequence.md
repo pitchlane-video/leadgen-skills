@@ -1,11 +1,11 @@
 # Sequence — 2026 Q4 US Founders
 
 ## Step 1 (Day 0)
-**Subject:** quick video for {{company}}
+**Subject:** quick video for {{company_name}}
 
 Hi {{first_name}},
 
-Recorded a 40-second video on {{company}}'s site showing how we're helping SaaS teams double reply rates without adding SDR headcount:
+Recorded a 40-second video on {{company_name}}'s site showing how we're helping SaaS teams double reply rates without adding SDR headcount:
 
 {{video_thumbnail_html}}
 

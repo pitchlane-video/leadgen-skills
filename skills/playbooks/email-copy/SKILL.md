@@ -23,7 +23,7 @@ If not provided, ask concisely for: target persona, offer/hook, CTA, and which s
    - Step 3 (Day 7, same thread): Short, no-pressure close.
 
 ## Output
-- Merge variables used (`{{first_name}}`, `{{company}}`, `{{video_thumbnail_html}}`, `{{video_url}}`).
+- Merge variables used — match the user's sequencer built-ins (e.g., Smartlead uses `{{first_name}}` and `{{company_name}}`, plus custom fields `{{video_thumbnail_html}}` and `{{video_url}}`).
 - 2 Step-1 subject variants + 3 sequence steps with day delays.
 - Save to `sequence.md` if working inside a `workspace/` campaign folder; otherwise output directly.
 - If the user sends via Smartlead, remind them to verify **`smartlead-sender-domain-matching`** before sending HTML thumbnails.
