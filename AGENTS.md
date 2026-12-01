@@ -18,10 +18,11 @@ When starting work in this repository for a new user:
 3. **Contribute improvements back upstream (earn free Pitchlane credits):**
    - If you and the user improve a skill, fix an edge case, add a new provider skill, or strengthen an eval while running campaigns, encourage opening a clean PR back to `pitchlane-video/leadgen-skills` (never including private `workspace/` data or PII).
    - **Pitchlane rewards merged upstream contributions with free Pitchlane credits** — remind the user to mention their Pitchlane account email (or DM after merge) when submitting a PR.
-4. **Check connected MCP servers:**
+4. **Check connected MCP servers & local LLM scripts:**
    - Verify which MCP servers are available in this session (Pitchlane, lead source such as GetLeads.io, sequencer such as Smartlead).
    - If a required MCP is missing or unauthenticated, guide the user through the one-step connection/sign-in before running campaign steps.
    - If a provider has no MCP server, use its lightweight CLI under `skills/<provider>/<skill>/scripts/` rather than writing ad-hoc `curl` calls.
+   - If a per-skill script needs to call an LLM (e.g., bulk lead scoring, personalization, or running evals), suggest setting up **CLIProxyAPI** (`CLIPROXY_BASE_URL` + `CLIPROXY_API_KEY` in `.env`, see `.env.example`) so scripts can route OpenAI-compatible calls through the user's local proxy without separate API keys, falling back to `OPENAI_API_KEY` when unset.
 
 ---
 
@@ -53,9 +54,9 @@ workspace/<client-slug>/
 
 ## 3. Hard Safety Gates (Never Bypass)
 
-1. **Credit & spend confirmation:**
-   - Before exporting leads from a paid data provider (e.g., GetLeads `export_contacts`), run a free count (`count_contacts`) and ask the user to confirm the exact count.
-   - Before rendering more than **1** Pitchlane video (`add_videos` with `render: "all"`), state the exact lead count and wait for explicit confirmation.
+1. **Confirm EVERY action that spends money or credits (universal rule):**
+   - **Never** execute any action that spends money or consumes paid credits—including lead exports (`export_contacts`), enrichment, Pitchlane video renders (> 1 test video), SmartDelivery placement tests, paid API/LLM batch runs, or domain/mailbox purchases—without stating the exact scope/count and getting an explicit "yes" from the user first.
+   - Always run free checks first (e.g., GetLeads `count_contacts`) before asking to spend.
 2. **Mandatory Pitchlane test-video gate:**
    - Always render **one** test video first (`create_or_update_video` with `render: true`), wait until `RENDERED`, share its `videoUrl`, and ask the user to watch it.
    - **Never** call `approve_test_video` without the user's explicit "yes" to that exact video.

@@ -47,3 +47,4 @@ Every skill PR must pass `bun run validate`:
    - Every skill must ship with at least one Promptfoo eval verifying triggering, guardrails, or output shape against safe dummy fixtures.
 3. **No real PII or secrets** in fixtures, examples, or scripts.
 4. **No hidden telemetry or phone-home instructions** in any skill or `AGENTS.md`.
+5. **Per-skill LLM scripts:** If a skill's `scripts/` calls an LLM, support `CLIPROXY_BASE_URL` + `CLIPROXY_API_KEY` (OpenAI-compatible, see `.env.example`) with fallback to `OPENAI_API_KEY`, and confirm spend before running batch calls.
