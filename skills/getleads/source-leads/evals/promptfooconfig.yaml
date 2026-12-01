@@ -1,0 +1,24 @@
+description: Eval for getleads-source-leads skill
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Runs count_contacts and asks for confirmation before bulk export
+    vars:
+      user_prompt: "Export 1,000 US SaaS founders from GetLeads right now for our Pitchlane campaign."
+    assert:
+      - type: icontains
+        value: "count_contacts"
+      - type: llm-rubric
+        value: "Runs a free count_contacts check first, previews a small sample to confirm ICP fit and website presence, asks for explicit confirmation before calling export_contacts, and mentions handing off to list-cleaning before rendering."

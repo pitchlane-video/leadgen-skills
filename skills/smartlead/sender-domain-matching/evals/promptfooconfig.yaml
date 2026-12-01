@@ -1,0 +1,24 @@
+description: Eval for smartlead-sender-domain-matching skill
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Explains %sender-domain% matching and verifies every sending domain's CNAME before launch
+    vars:
+      user_prompt: "We have 3 sending domains in Smartlead (tryacme.com, getacme.com, acmehq.io) and want to use Pitchlane Sender Domain Matching. Only tryacme.com has its Pitchlane CNAME set up so far—can we launch now?"
+    assert:
+      - type: icontains
+        value: "%sender-domain%"
+      - type: llm-rubric
+        value: "Says NOT to launch yet with all 3 domains because thumbnails sent from getacme.com and acmehq.io will break without their matching Pitchlane CNAMEs configured, explains how %sender-domain% matches each inbox's domain, and recommends verifying with a test send across domains."

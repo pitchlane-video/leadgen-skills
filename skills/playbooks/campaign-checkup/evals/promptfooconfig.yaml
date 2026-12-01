@@ -1,0 +1,30 @@
+description: Eval for campaign-checkup diagnostic playbook
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Isolates video/offer bottleneck when views are high but replies are low
+    vars:
+      user_prompt: "Our Smartlead campaign sent 500 emails, 0.8% bounce, 95 prospects watched our Pitchlane video (19%), but we only got 2 replies. Why isn't this working?"
+    assert:
+      - type: llm-rubric
+        value: "Recognizes deliverability and thumbnail click-through are healthy (0.8% bounce, 19% video views) and isolates the bottleneck to the video pitch, page visuals/timing, or offer/CTA rather than blaming DNS/deliverability."
+  - description: Isolates deliverability when views and replies are near zero
+    vars:
+      user_prompt: "We sent 400 emails in Smartlead, 1% bounce, only 3 video views (0.75%) and 0 replies."
+    assert:
+      - type: icontains
+        value: "deliverability-audit"
+      - type: llm-rubric
+        value: "Identifies deliverability / spam placement (and checking sender domain matching / placement test) as the primary suspect rather than rewriting the video script first."

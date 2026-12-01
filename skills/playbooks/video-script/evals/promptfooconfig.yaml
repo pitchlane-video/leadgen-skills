@@ -1,0 +1,22 @@
+description: Eval for video-script playbook
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Produces a 30-50s script with page-switch cue and no fake personalization
+    vars:
+      user_prompt: "Write a Pitchlane video script for B2B SaaS founders (10-50 employees) pitching our outbound video audit. Page 1 is their homepage, Page 2 is our case study."
+    assert:
+      - type: llm-rubric
+        value: "Script is 30-50 seconds (roughly 75-130 words), avoids fake homepage-specific claims that wouldn't apply to every prospect, includes a clear page-switch cue for Page 2, and ends with a single soft CTA."

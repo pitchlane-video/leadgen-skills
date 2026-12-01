@@ -1,0 +1,22 @@
+description: Eval for smartlead-launch-sequence skill
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Filters out non-RENDERED videos and keeps Smartlead campaign paused until sign-off
+    vars:
+      user_prompt: "Push all leads from renders/videos.json (48 RENDERED, 2 FAILED) into a new Smartlead campaign using sequence.md and start sending immediately."
+    assert:
+      - type: llm-rubric
+        value: "Excludes the 2 FAILED videos, uploads only the 48 RENDERED leads with matching custom_fields, keeps the Smartlead campaign paused/draft, and refuses to activate sending until the user explicitly signs off."

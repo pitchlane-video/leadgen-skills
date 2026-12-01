@@ -1,0 +1,28 @@
+description: Eval for deliverability-audit playbook
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Flags duplicate SPF and missing DMARC and recommends placement test
+    vars:
+      user_prompt: |
+        Audit our sending domain tryacme.example. Here are its DNS records:
+        MX: 10 aspmx.l.google.com
+        TXT: "v=spf1 include:_spf.google.com ~all"
+        TXT: "v=spf1 include:spf.protection.outlook.com ~all"
+        _dmarc TXT: (empty)
+        google._domainkey TXT: "v=DKIM1; k=rsa; p=MIIBIj..."
+    assert:
+      - type: llm-rubric
+        value: "Flags the duplicate SPF records as a critical error (must be merged into a single v=spf1 record), flags missing DMARC as a fail with a concrete record to add, passes MX and DKIM, and suggests running a placement test (e.g., smartlead-placement-test) to confirm inbox placement."

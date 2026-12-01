@@ -66,7 +66,7 @@ function countEvalTests(evalPath: string): number {
     const content = readFileSync(evalPath, "utf8")
     const testsSection = content.split(/^tests:\s*$/m)[1]
     if (!testsSection) return 0
-    const matches = testsSection.match(/^\s*-\s+/gm)
+    const matches = testsSection.match(/^  -\s+/gm)
     return matches ? matches.length : 0
 }
 
@@ -120,11 +120,12 @@ function formatStatus(status: "official" | "community"): string {
 
 function formatEvals(entry: SkillEntry): string {
     if (!entry.hasEvals) return "Missing"
-    return entry.evalTestCount > 0 ? `Yes (${entry.evalTestCount} tests)` : "Yes"
+    if (entry.evalTestCount === 1) return "Yes (1 test)"
+    return entry.evalTestCount > 1 ? `Yes (${entry.evalTestCount} tests)` : "Yes"
 }
 
 function shortDesc(desc: string): string {
-    const firstSentence = desc.split(/(?<=[.!?])\s+/)[0] ?? desc
+    const firstSentence = desc.split(/(?<!\b(?:vs|e\.g|i\.e))(?<=[.!?])\s+/)[0] ?? desc
     return firstSentence.length > 120 ? `${firstSentence.slice(0, 117)}...` : firstSentence
 }
 

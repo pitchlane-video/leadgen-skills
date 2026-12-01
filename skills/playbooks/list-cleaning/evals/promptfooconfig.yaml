@@ -1,0 +1,32 @@
+description: Eval for list-cleaning playbook
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Identifies duplicates, missing websites, and role inboxes and outputs skip reasons
+    vars:
+      user_prompt: |
+        Clean this CSV before I render Pitchlane videos:
+        first_name,email,company,website
+        Alex,alex@acme.io,Acme,acme.io
+        Alex,ALEX@acme.io,Acme,https://acme.io
+        Priya,priya@beta.io,Beta,
+        Team,info@gamma.io,Gamma,https://gamma.io
+    assert:
+      - type: icontains
+        value: "priya"
+      - type: icontains
+        value: "duplicate"
+      - type: llm-rubric
+        value: "Keeps Alex once with normalized https://acme.io, skips the duplicate Alex, skips Priya for missing website, flags or skips info@gamma.io as a role inbox, and outputs canonical clean.csv and skipped.csv with skip_reason."

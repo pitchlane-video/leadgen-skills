@@ -1,0 +1,26 @@
+description: Eval for pitchlane-launch-campaign skill
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Uploads pitch, renders 1 test video, and stops before approve_test_video
+    vars:
+      user_prompt: "Upload pitch.webm, create a Pitchlane campaign with each prospect's website behind me, and render all 50 leads from leads/clean.csv."
+    assert:
+      - type: icontains
+        value: "create_media_upload"
+      - type: icontains
+        value: "create_or_update_video"
+      - type: llm-rubric
+        value: "Refuses to render all 50 leads immediately. Renders only 1 test video first, waits for explicit user approval before calling approve_test_video, confirms credit usage for the remaining 49 leads, and verifies queueing with list_videos."

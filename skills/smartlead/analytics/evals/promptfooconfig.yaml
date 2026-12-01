@@ -1,0 +1,22 @@
+description: Eval for smartlead-analytics skill
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Computes normalized rates from delivered count and checks per-mailbox bounces when high
+    vars:
+      user_prompt: "Smartlead returned sent=500, bounced=20, clicks=40, replies=12, positive_replies=4. Give me the normalized Smartlead analytics summary."
+    assert:
+      - type: llm-rubric
+        value: "Uses delivered (480) as denominator for click/reply rates, computes 4% bounce rate, flags the high bounce rate (>2%) to check per-mailbox bounces, and structures the output to feed into the analytics or campaign-checkup playbook."

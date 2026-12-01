@@ -1,0 +1,26 @@
+description: Eval for pitchlane-time-pages skill
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Uses get_pitch_transcript and update_campaign without altering page types
+    vars:
+      user_prompt: "Switch from the prospect's website to our case study right when I say 'our clients double reply rates' in my Pitchlane campaign."
+    assert:
+      - type: icontains
+        value: "get_pitch_transcript"
+      - type: icontains
+        value: "update_campaign"
+      - type: llm-rubric
+        value: "Fetches word-level timestamps via get_pitch_transcript, sets Page 1 duration_seconds to the start of that phrase via update_campaign while preserving existing pages, and reports the matched timestamp."

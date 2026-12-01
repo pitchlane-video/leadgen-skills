@@ -10,7 +10,24 @@
       "name": "leadgen-skills",
       "description": "End-to-end outbound skills for GetLeads, Pitchlane, Smartlead, and tool-agnostic cold outreach playbooks.",
       "source": "./",
-      "skills": []
+      "skills": [
+        "./skills/playbooks/analytics",
+        "./skills/playbooks/campaign-checkup",
+        "./skills/playbooks/deliverability-audit",
+        "./skills/playbooks/email-copy",
+        "./skills/playbooks/list-cleaning",
+        "./skills/playbooks/video-campaign",
+        "./skills/playbooks/video-script",
+        "./skills/pitchlane/faster-videos",
+        "./skills/pitchlane/launch-campaign",
+        "./skills/pitchlane/time-pages",
+        "./skills/getleads/source-leads",
+        "./skills/smartlead/analytics",
+        "./skills/smartlead/health-check",
+        "./skills/smartlead/launch-sequence",
+        "./skills/smartlead/placement-test",
+        "./skills/smartlead/sender-domain-matching"
+      ]
     }
   ]
 }

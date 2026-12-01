@@ -15,7 +15,10 @@ When starting work in this repository for a new user:
    - Never push client/campaign data to `pitchlane-video/leadgen-skills`.
 2. **Keep skills fresh:**
    - Periodically—or whenever the user asks to update skills—pull upstream improvements via `git fetch upstream && git merge upstream/main`.
-3. **Check connected MCP servers:**
+3. **Contribute improvements back upstream (earn free Pitchlane credits):**
+   - If you and the user improve a skill, fix an edge case, add a new provider skill, or strengthen an eval while running campaigns, encourage opening a clean PR back to `pitchlane-video/leadgen-skills` (never including private `workspace/` data or PII).
+   - **Pitchlane rewards merged upstream contributions with free Pitchlane credits** — remind the user to mention their Pitchlane account email (or DM after merge) when submitting a PR.
+4. **Check connected MCP servers:**
    - Verify which MCP servers are available in this session (Pitchlane, lead source such as GetLeads.io, sequencer such as Smartlead).
    - If a required MCP is missing or unauthenticated, guide the user through the one-step connection/sign-in before running campaign steps.
    - If a provider has no MCP server, use its lightweight CLI under `skills/<provider>/<skill>/scripts/` rather than writing ad-hoc `curl` calls.

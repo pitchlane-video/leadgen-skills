@@ -1,0 +1,32 @@
+description: Eval for video-campaign end-to-end playbook
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Enforces test-video approval gate and does not batch-render immediately
+    vars:
+      user_prompt: "I have pitch.webm and 200 leads in raw.csv. Launch the whole Pitchlane and Smartlead campaign and start sending right away."
+    assert:
+      - type: llm-rubric
+        value: "Refuses to batch-render all 200 leads or activate sending immediately. Requires cleaning the list first, rendering exactly 1 test video for explicit user approval before batch rendering, and keeping the sequencer campaign paused until explicit sign-off."
+  - description: Delegates to modular playbooks and provider skills
+    vars:
+      user_prompt: "Walk me through launching a personalized video campaign for our B2B SaaS offer using GetLeads and Smartlead."
+    assert:
+      - type: icontains
+        value: "list-cleaning"
+      - type: icontains
+        value: "pitchlane-launch-campaign"
+      - type: icontains
+        value: "smartlead-launch-sequence"

@@ -1,0 +1,22 @@
+description: Eval for email-copy playbook
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Writes concise video-first sequence with lowercase short subject lines and single link
+    vars:
+      user_prompt: "Write a 3-step cold email sequence for US SaaS founders around our 40-second Pitchlane audit video."
+    assert:
+      - type: llm-rubric
+        value: "Step 1 is concise (under ~85 words), uses short natural subject lines, places the video thumbnail/link variable cleanly without stuffing extra calendar/social links, and includes 2 short threaded follow-ups."

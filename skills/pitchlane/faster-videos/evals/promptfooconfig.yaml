@@ -1,0 +1,24 @@
+description: Eval for pitchlane-faster-videos skill
+prompts:
+  - |
+    System instructions:
+    {{skill}}
+
+    User request:
+    {{user_prompt}}
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5-20250929
+    config:
+      max_tokens: 1024
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Derives split point after last dynamic page and builds a new campaign without mutating original
+    vars:
+      user_prompt: "My Pitchlane campaign is 50 seconds: 15s on the prospect's website, then 35s on our static pricing page. How do I make it render faster?"
+    assert:
+      - type: icontains
+        value: "ffmpeg"
+      - type: llm-rubric
+        value: "Sets the split point at 15 seconds (end of the last dynamic page), cuts the pitch and extracts the 35s static outro from a rendered test video with ffmpeg, creates a NEW optimized campaign without mutating the original, and verifies the seam with 1 test video."
