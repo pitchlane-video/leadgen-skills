@@ -25,9 +25,9 @@ When starting work in this repository for a new user:
 
 ---
 
-## 2. Standardized Agency Workspace
+## 2. Optional Agency Workspace (`workspace/`)
 
-Always read and write campaign artifacts using the canonical structure documented in [`workspace/SCHEMA.md`](workspace/SCHEMA.md):
+`workspace/` is **optional**—every skill works standalone from chat or local files. When the user is running multiple clients, offers, or campaigns in this repo, use the standardized layout in [`workspace/SCHEMA.md`](workspace/SCHEMA.md):
 
 ```text
 workspace/<client-slug>/

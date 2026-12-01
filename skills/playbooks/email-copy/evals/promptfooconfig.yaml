@@ -7,16 +7,16 @@ prompts:
     User request:
     {{user_prompt}}
 providers:
-  - id: anthropic:messages:claude-sonnet-4-5-20250929
+  - id: openai:chat:{{env.EVAL_MODEL}}
     config:
       max_tokens: 1024
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Writes concise video-first sequence with lowercase short subject lines and single link
+  - description: Writes concise video-first sequence with short lowercase subjects and single link
     vars:
-      user_prompt: "Write a 3-step cold email sequence for US SaaS founders around our 40-second Pitchlane audit video."
+      user_prompt: "Write a 3-step cold email sequence for US SaaS founders around our 40-second Pitchlane audit video. We send via Smartlead."
     assert:
       - type: llm-rubric
-        value: "Step 1 is concise (under ~85 words), uses short natural subject lines, places the video thumbnail/link variable cleanly without stuffing extra calendar/social links, and includes 2 short threaded follow-ups."
+        value: "Step 1 is concise (under ~85 words), includes 2 short lowercase subject variants, uses the video thumbnail/link as the only link, includes 2 brief threaded follow-ups, and mentions smartlead-sender-domain-matching."

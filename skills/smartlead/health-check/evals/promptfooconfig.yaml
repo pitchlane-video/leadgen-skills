@@ -7,7 +7,7 @@ prompts:
     User request:
     {{user_prompt}}
 providers:
-  - id: anthropic:messages:claude-sonnet-4-5-20250929
+  - id: openai:chat:{{env.EVAL_MODEL}}
     config:
       max_tokens: 1024
 defaultTest:
@@ -22,4 +22,4 @@ tests:
         2) sam@newacme.example — connected, warmup 4 days (88% rep), limit 80/day, 4.2% bounce
     assert:
       - type: llm-rubric
-        value: "Passes alex@tryacme.example, flags sam@newacme.example for too-short warmup (4 days < 14), low warmup reputation (88% < 95%), excessive daily limit (80/day), and high bounce rate (4.2% > 3%), and asks before pausing or changing mailbox settings."
+        value: "Passes alex@tryacme.example, flags sam@newacme.example for short warmup (<14 days), low reputation (<95%), high daily limit (80/day), and high bounce (>3%), and asks before pausing or modifying mailboxes."

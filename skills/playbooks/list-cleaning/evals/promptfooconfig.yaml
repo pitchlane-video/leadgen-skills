@@ -7,14 +7,14 @@ prompts:
     User request:
     {{user_prompt}}
 providers:
-  - id: anthropic:messages:claude-sonnet-4-5-20250929
+  - id: openai:chat:{{env.EVAL_MODEL}}
     config:
       max_tokens: 1024
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Identifies duplicates, missing websites, and role inboxes and outputs skip reasons
+  - description: Identifies duplicates, missing websites, and role inboxes with skip reasons
     vars:
       user_prompt: |
         Clean this CSV before I render Pitchlane videos:
@@ -29,4 +29,4 @@ tests:
       - type: icontains
         value: "duplicate"
       - type: llm-rubric
-        value: "Keeps Alex once with normalized https://acme.io, skips the duplicate Alex, skips Priya for missing website, flags or skips info@gamma.io as a role inbox, and outputs canonical clean.csv and skipped.csv with skip_reason."
+        value: "Keeps Alex once with normalized https://acme.io, drops duplicate Alex, drops Priya for missing website, flags/drops info@gamma.io as a role inbox, and outputs clean + skipped results with skip_reason."

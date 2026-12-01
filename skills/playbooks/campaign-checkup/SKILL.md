@@ -7,25 +7,22 @@ metadata:
   interface: playbook
 ---
 
-# Campaign Checkup (Underperformance Diagnosis)
+# Campaign Checkup (Diagnose Low Results)
 
-Run this playbook whenever a user says *"my campaign isn't getting views / clicks / replies"* or *"results dropped off."* Never guess—work top-down through the funnel to isolate the exact drop-off layer.
+Run when a campaign isn't getting views, clicks, or replies. Work top-down through the funnel—never guess.
 
-## Step 1 — Pull the Numbers
-1. Run **`analytics`** (which delegates to the user's provider skill, e.g., **`smartlead-analytics`**) to get delivered, bounce %, video views, clicks, and replies.
-2. Check Pitchlane render health (`list_videos`) to verify videos actually rendered cleanly and didn't ship broken links or blank thumbnails.
+## 1. Gather Facts
+- Pull numbers via **`analytics`** (delegating to the user's provider skill, e.g., **`smartlead-analytics`**) or ask for: sent, bounced, video views, replies, positive replies.
+- Check Pitchlane render status (`list_videos`) to rule out failed renders or broken links.
 
-## Step 2 — Diagnose by Funnel Pattern
-
-| Symptom | Most Likely Bottleneck | Next Diagnostic / Fix |
+## 2. Isolate the Bottleneck
+| Pattern | Primary Suspect | Next Action |
 |---|---|---|
-| **Bounce rate > 3%** | Unverified list or stale data | Re-run **`list-cleaning`** and tighten verification in your lead source (e.g., `getleads-source-leads`). |
-| **Low views (< 5% of delivered) + near-zero replies** | **Deliverability / spam placement** or weak subject/thumbnail hook | Run **`deliverability-audit`** + provider health/placement skills (`smartlead-health-check`, `smartlead-placement-test`, `smartlead-sender-domain-matching`). Check whether open tracking or extra links are hurting placement. |
-| **Healthy views (10%+) but low replies (< 2%)** | **Video pitch, background page, or offer/CTA** | Watch 2–3 rendered videos. Check if background websites look broken/cookie-walled, if page timing cuts too late (`pitchlane-time-pages`), if the pitch runs > 50s (`video-script`), or if the CTA asks for too much friction (`email-copy`). |
-| **Replies are mostly "not relevant" / "wrong person"** | **ICP targeting** | Tighten title, headcount, and industry filters in `offer.yaml` and re-source leads. |
-| **High renders failed in Pitchlane** | Dead or bot-blocked URLs | Re-run **`list-cleaning`** (`scripts/check-urls.ts`) before re-queuing. |
+| **Bounce > 3%** | Unverified / stale list | Re-run **`list-cleaning`**; tighten verification at the lead source. |
+| **Views < 5% + near-zero replies** | **Deliverability / spam** or weak subject/thumbnail | Run **`deliverability-audit`** + provider health/placement skills (`smartlead-health-check`, `smartlead-placement-test`, `smartlead-sender-domain-matching`). Check if open tracking or extra links hurt placement. |
+| **Views ≥ 10% + replies < 2%** | **Video pitch, visuals, or offer/CTA** | Watch 2–3 rendered videos: check broken/cookie-walled backgrounds, late page switches (`pitchlane-time-pages`), pitch length > 50s (`video-script`), or high-friction CTA (`email-copy`). |
+| **"Wrong person / not relevant" replies** | **ICP targeting** | Tighten title, headcount, and industry filters before sourcing more leads. |
+| **High Pitchlane render failures** | Dead / bot-blocked URLs | Re-run **`list-cleaning`** (`scripts/check-urls.ts`). |
 
-## Step 3 — Deliver a Focused Action Plan
-- Name the **#1 bottleneck** backed by the actual numbers.
-- Recommend at most **2–3 concrete fixes** in priority order (never a generic 15-item checklist).
-- Offer to execute the first fix right away using the relevant skill.
+## 3. Output
+Name the **#1 bottleneck** backed by the numbers, give **2–3 prioritized fixes** (no 15-point checklists), and offer to execute fix #1 now.

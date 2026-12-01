@@ -1,36 +1,24 @@
 ---
 name: smartlead-launch-sequence
-description: Push rendered Pitchlane videos and thumbnails from renders/videos.json into a paused Smartlead campaign via the Smartlead MCP (https://mcp.smartlead.ai/mcp), or generate a ready-to-upload Smartlead CSV fallback.
+description: Push rendered Pitchlane videos and thumbnails into a paused Smartlead campaign via the Smartlead MCP (https://mcp.smartlead.ai/mcp), or generate a ready-to-upload Smartlead CSV fallback.
 metadata:
   provider: smartlead
   status: community
   interface: mcp
 ---
 
-# Smartlead — Launch Personalized Video Sequence
+# Smartlead — Launch Video Sequence
 
-Use this skill to move rendered Pitchlane videos (`renders/videos.json`) and email copy (`sequence.md`) into **Smartlead** via its remote MCP server (`https://mcp.smartlead.ai/mcp`), or fall back to a ready-to-import CSV if Smartlead MCP is not connected.
+Push rendered Pitchlane videos and email copy into **Smartlead** via `https://mcp.smartlead.ai/mcp` (or export a ready-to-upload CSV if Smartlead MCP isn't connected). Works standalone from Pitchlane MCP + chat/files, or reads `renders/videos.json` + `sequence.md` if present.
 
-## Prerequisites
-- `renders/videos.json` populated from Pitchlane (`RENDERED` videos only—never include failed or pending videos).
-- `sequence.md` finalized via **`email-copy`**.
-- Sending domains verified (**`smartlead-health-check`** and, if using HTML video thumbnails, **`smartlead-sender-domain-matching`**).
+## Gather Missing Inputs First
+If not provided, ask concisely for: Pitchlane campaign (name/ID or video JSON/CSV), target Smartlead campaign (new or existing), email sequence copy (or offer to draft via **`email-copy`**), and sending mailboxes.
 
-## Step-by-Step Flow
-
-1. **Filter rendered videos:**
-   - Read `renders/videos.json` joined with `leads/clean.csv` on lowercase `email`.
-   - Exclude any lead whose Pitchlane status is not `RENDERED` or whose `videoUrl` is missing; report excluded leads clearly.
-2. **Create or select the Smartlead campaign (PAUSED):**
-   - Via Smartlead MCP, create a new campaign (or locate an existing draft campaign) under `client.yaml`'s `smartlead.client_id` if set.
-   - Always keep the campaign in **`DRAFTED` / `PAUSED`** state—**never** activate sending automatically.
-3. **Configure sequence steps & merge variables:**
-   - Load the steps from `sequence.md`.
-   - Ensure every custom variable used in the email body (e.g., `{{video_url}}`, `{{video_thumbnail_html}}`) matches the exact custom field keys pushed on each lead.
-   - Recommend disabling open tracking (or keeping links minimal) for better inbox placement unless the user explicitly wants open tracking on.
-4. **Upload leads (MCP or CSV fallback):**
-   - **With Smartlead MCP:** Batch-push leads with standard fields (`email`, `first_name`, `last_name`, `company_name`) and `custom_fields` (`video_url`, `video_thumbnail_html`, `video_id`). Respect Smartlead's skipped/blocklist/unsubscribed response counts and report them.
-   - **Without Smartlead MCP:** Write `renders/sequencer-export.csv` with exact column headers matching the sequence variables.
-5. **Update state & HARD STOP:**
-   - Record `sequencer.campaign_id` and set `status: ready_to_send` in `campaign.yaml`.
-   - Show the user a final summary (lead count uploaded, skipped count, sending mailboxes, sequence preview) and wait for explicit approval before activating the campaign.
+## Steps
+1. **Filter rendered videos:** Pull `RENDERED` videos only (via Pitchlane `list_videos` or provided file). Exclude any pending/failed lead and report excluded rows clearly.
+2. **Create/select paused campaign:** Create or open the Smartlead campaign in **`DRAFTED` / `PAUSED`** state—**never** activate sending automatically.
+3. **Wire sequence & variables:** Load email steps and confirm every merge variable (`{{video_url}}`, `{{video_thumbnail_html}}`, etc.) matches the exact `custom_fields` keys being uploaded. Recommend disabling open tracking unless the user explicitly wants it. If using HTML thumbnails, verify **`smartlead-sender-domain-matching`**.
+4. **Upload leads:**
+   - **Smartlead MCP:** Batch-push leads (`email`, `first_name`, `last_name`, `company_name`, `custom_fields`) and report uploaded vs. skipped/blocklist/unsubscribed counts.
+   - **No MCP fallback:** Write a Smartlead-ready CSV with exact matching headers.
+5. **HARD STOP:** Show final summary (uploaded count, skipped count, mailboxes, sequence preview) and wait for explicit user approval before activating sends.

@@ -1,6 +1,6 @@
 ---
 name: smartlead-sender-domain-matching
-description: Set up and verify Pitchlane Sender Domain Matching in Smartlead using Smartlead's %sender-domain% variable so every video thumbnail is served from the exact domain of the sending mailbox for stronger deliverability.
+description: Set up and verify Pitchlane Sender Domain Matching in Smartlead using Smartlead's %sender-domain% variable so every video thumbnail is served from the sending mailbox's own domain.
 metadata:
   provider: smartlead
   status: community
@@ -9,24 +9,13 @@ metadata:
 
 # Smartlead — Pitchlane Sender Domain Matching
 
-**Why this matters:** When you send a Pitchlane video thumbnail from `alex@tryacme.com`, serving the thumbnail image/link from a *different* domain creates a cross-domain mismatch that spam filters scrutinize. **Sender Domain Matching** serves each video thumbnail from the exact domain of the Smartlead inbox that sends the email, using Smartlead's `%sender-domain%` variable.
+Serve every Pitchlane video thumbnail from the exact domain of the Smartlead mailbox that sends the email using Smartlead's `%sender-domain%` variable—avoiding cross-domain link mismatches in spam filters.
 
-*(Note: Sender Domain Matching is specific to Pitchlane + Smartlead because Smartlead exposes `%sender-domain%`. Other sequencers without a sender-domain variable fall back to a standard Pitchlane Custom Domain.)*
+*(Smartlead-specific because Smartlead exposes `%sender-domain%`; other sequencers use a standard Pitchlane Custom Domain.)*
 
-## Step-by-Step Setup & Verification
-
-1. **Inventory sending domains:**
-   - Pull all active sending mailboxes for the Smartlead campaign (via Smartlead MCP or `client.yaml`'s `sending_domains`) and extract every unique root domain.
-2. **Verify Pitchlane custom domain / subdomain DNS for each sending domain:**
-   - Each sending domain used in the Smartlead campaign must have its matching Pitchlane video subdomain (e.g., `video.<sending-domain>`) configured and verified via CNAME in Pitchlane before sending—otherwise thumbnails sent from an unconfigured domain will break.
-   - Check each domain's CNAME record locally (`dig +short CNAME <subdomain>.<domain>`) and flag any missing or unpropagated domains.
-3. **Verify Smartlead template uses `%sender-domain%`:**
-   - Confirm the Pitchlane → Smartlead integration has **Sender Domain Matching** enabled (or that the HTML thumbnail snippet in `sequence.md` / Smartlead references `%sender-domain%` dynamically rather than a single hardcoded domain).
-4. **Verify with a live test send:**
-   - Send a test email from **two different sending domains** in Smartlead to a test inbox you control.
-   - Inspect the rendered HTML in the received emails and confirm:
-     - Image `src` and link `href` domains match the respective `From:` address's domain.
-     - The thumbnail loads cleanly over HTTPS (valid SSL cert, no broken image).
-     - Clicking the thumbnail opens the prospect's Pitchlane video page cleanly.
-5. **Gate before launch:**
-   - Do not activate the Smartlead campaign if any assigned mailbox belongs to a domain that is missing its Pitchlane CNAME verification.
+## Steps
+1. **List sending domains:** Pull unique root domains from the campaign's Smartlead mailboxes (via Smartlead MCP or ask the user for their sending domains).
+2. **Verify Pitchlane CNAME for EVERY domain:** Each sending domain assigned to the campaign must have its Pitchlane video subdomain CNAME configured and propagated (`dig +short CNAME <subdomain>.<domain>`). Any unconfigured domain will send broken thumbnails.
+3. **Check `%sender-domain%` wiring:** Confirm Sender Domain Matching is enabled in the Pitchlane → Smartlead integration (or the HTML embed dynamically uses `%sender-domain%`, not a hardcoded domain).
+4. **Live two-domain test:** Send a test email from **2 different sending domains** to a test inbox. Confirm each email's image `src` and link `href` match its `From:` domain, load over valid HTTPS, and open the video cleanly.
+5. **Launch gate:** Block launch if any assigned mailbox belongs to a domain without a verified Pitchlane CNAME.

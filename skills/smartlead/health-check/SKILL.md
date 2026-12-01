@@ -7,19 +7,16 @@ metadata:
   interface: mcp
 ---
 
-# Smartlead — Mailbox & Sender Health Check
+# Smartlead — Mailbox Health Check
 
-Use this skill before launching a campaign or when **`campaign-checkup`** / **`deliverability-audit`** suspects mailbox issues in Smartlead.
+Audit Smartlead mailboxes via `https://mcp.smartlead.ai/mcp` before launching or whenever deliverability dips.
 
-## Step-by-Step Flow
-
-1. **List connected email accounts** assigned to the campaign (or client) via Smartlead MCP.
-2. **Audit each mailbox against healthy thresholds:**
-   - **Connection status:** Flag any disconnected / SMTP / IMAP auth failures immediately.
-   - **Warmup status & reputation:** Warmup must be **enabled** and running for at least **14 days** on new domains; flag warmup reputation scores < 95% or high spam-folder landings in warmup stats.
-   - **Daily sending volume:** Flag cold mailboxes exceeding ~30–40 cold emails/day/inbox.
-   - **Bounce rate:** Flag any individual mailbox with bounce rate > 3% so it can be paused before dragging down the whole domain.
-   - **Custom tracking domain:** Confirm custom tracking domain is verified if link/open tracking is enabled.
-3. **Report & recommend actions:**
-   - Output a per-mailbox status table (`Email | Domain | Connected | Warmup Rep | Daily Limit | Status`).
-   - Never disconnect or modify mailboxes without user confirmation; propose pausing unhealthy inboxes and running **`smartlead-placement-test`** if inbox reputation is dropping.
+## Steps
+1. **List mailboxes:** Pull email accounts for the target campaign (or all active accounts if the user didn't name a campaign).
+2. **Check thresholds:**
+   - **Connection:** Flag any disconnected / SMTP / IMAP auth error.
+   - **Warmup:** Require warmup enabled for ≥ 14 days on new domains and reputation ≥ 95%.
+   - **Daily volume:** Flag cold send limits > 30–40/day/inbox.
+   - **Bounces:** Flag any mailbox with bounce rate > 3%.
+   - **Tracking domain:** Confirm custom tracking domain is verified if tracking is enabled.
+3. **Report:** Output `Email | Domain | Connected | Warmup | Daily Limit | Bounce % | Status`. Never pause or edit mailboxes without explicit confirmation; recommend **`smartlead-placement-test`** if reputation is dropping.

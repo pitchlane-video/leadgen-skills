@@ -9,22 +9,11 @@ metadata:
 
 # Pitchlane — Time Pages to Pitch Transcript
 
-Use this skill when a user wants their Pitchlane background pages (e.g., prospect's website → case study → booking page) to switch at exact moments in their spoken pitch, or wants to nudge an existing switch by a few seconds.
+Sync background page switches to spoken moments in a Pitchlane pitch video, or nudge an existing switch by +/- seconds.
 
-## Step-by-Step Flow
-
-1. **Inspect current campaign & media:**
-   - Call `get_campaign` to read the current `pages` list (their types, URLs/templates, and `durationSeconds`) and `pitchVideo.mediaId`.
-2. **Fetch word-level transcript:**
-   - Call `get_pitch_transcript` for the campaign's pitch media with word timestamps included.
-   - If the transcript is still processing, wait briefly and re-check; if unavailable, ask the user for the timestamp in seconds.
-3. **Locate the transition cue:**
-   - Find the exact start time (`startSeconds`) of the spoken phrase the user named (e.g., *"when I start saying our customers see..."*).
-   - Set Page 1's `duration_seconds` to that timestamp (or calculate cumulative durations for multi-page switches).
-   - Keep all existing page types, templates, and URLs untouched unless the user asked to change them.
-4. **Apply & confirm:**
-   - Call `update_campaign` with the updated `pages` array.
-   - Report the exact timestamp found, the spoken phrase it matched, and the updated page schedule.
-   - Update `pitchlane.pages` in `campaign.yaml`.
-5. **Quick nudges:**
-   - If the user replies *"give their website 2 more seconds"*, add `+2` to the current `duration_seconds` and call `update_campaign` again.
+## Steps
+1. **Read campaign:** Call `get_campaign` (or `list_campaigns` if the user only gave a name) to get current `pages` and `pitchVideo.mediaId`.
+2. **Fetch transcript:** Call `get_pitch_transcript` with word timestamps. If unavailable, ask the user for the target timestamp in seconds.
+3. **Compute switch time:** Find `startSeconds` for the exact spoken phrase the user named. Update `duration_seconds` on the preceding page(s) without altering existing page types, templates, or URLs.
+4. **Apply:** Call `update_campaign` with the updated `pages` array and report the matched phrase + exact timestamp.
+5. **Quick nudges:** For follow-ups like *"give their site 2 more seconds"*, adjust the current `duration_seconds` by `+2` and call `update_campaign`.

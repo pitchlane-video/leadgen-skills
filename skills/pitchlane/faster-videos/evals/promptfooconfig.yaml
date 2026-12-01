@@ -7,7 +7,7 @@ prompts:
     User request:
     {{user_prompt}}
 providers:
-  - id: anthropic:messages:claude-sonnet-4-5-20250929
+  - id: openai:chat:{{env.EVAL_MODEL}}
     config:
       max_tokens: 1024
 defaultTest:
@@ -21,4 +21,4 @@ tests:
       - type: icontains
         value: "ffmpeg"
       - type: llm-rubric
-        value: "Sets the split point at 15 seconds (end of the last dynamic page), cuts the pitch and extracts the 35s static outro from a rendered test video with ffmpeg, creates a NEW optimized campaign without mutating the original, and verifies the seam with 1 test video."
+        value: "Splits at 15 seconds (end of last dynamic page), cuts pitch and extracts the 35s static outro with ffmpeg, creates a NEW campaign without mutating the source campaign, and verifies the seam with 1 test video."

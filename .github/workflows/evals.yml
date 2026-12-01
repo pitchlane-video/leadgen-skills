@@ -7,6 +7,10 @@ on:
         description: "Optional skill path (e.g. skills/pitchlane/launch-campaign). Leave empty to run all."
         required: false
         default: ""
+      model:
+        description: "Optional model override (defaults to gpt-4o-mini in CI)."
+        required: false
+        default: "gpt-4o-mini"
 
 jobs:
   evals:
@@ -19,8 +23,8 @@ jobs:
           node-version: "22"
       - name: Run Promptfoo evals
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EVAL_MODEL: ${{ inputs.model }}
         run: |
           if [ -n "${{ inputs.skill_path }}" ]; then
             bun run eval -- "${{ inputs.skill_path }}"

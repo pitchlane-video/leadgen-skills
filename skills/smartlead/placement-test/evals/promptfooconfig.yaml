@@ -7,16 +7,16 @@ prompts:
     User request:
     {{user_prompt}}
 providers:
-  - id: anthropic:messages:claude-sonnet-4-5-20250929
+  - id: openai:chat:{{env.EVAL_MODEL}}
     config:
       max_tokens: 1024
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Insists on testing with real video thumbnail copy and interprets provider-specific spam placement
+  - description: Rejects dummy hello test and diagnoses provider-specific spam placement
     vars:
       user_prompt: "I want to run a Smartlead placement test before launching our Pitchlane campaign. Should I just send a plain 'test hello' email? Also, last week Gmail was 92% Primary but Outlook was 70% Spam."
     assert:
       - type: llm-rubric
-        value: "Explains NOT to test with a plain 'test hello' email because it misses the actual Pitchlane HTML thumbnail/link trigger, and interprets the 92% Gmail Primary vs 70% Outlook Spam split with concrete Outlook-specific isolation/remediation steps."
+        value: "Explains NOT to test with a plain 'test hello' email because it misses the actual Pitchlane HTML thumbnail/link trigger, and interprets 92% Gmail Primary vs 70% Outlook Spam with Outlook-specific isolation/remediation steps."

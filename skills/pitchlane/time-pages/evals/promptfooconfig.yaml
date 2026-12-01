@@ -7,7 +7,7 @@ prompts:
     User request:
     {{user_prompt}}
 providers:
-  - id: anthropic:messages:claude-sonnet-4-5-20250929
+  - id: openai:chat:{{env.EVAL_MODEL}}
     config:
       max_tokens: 1024
 defaultTest:
@@ -23,4 +23,4 @@ tests:
       - type: icontains
         value: "update_campaign"
       - type: llm-rubric
-        value: "Fetches word-level timestamps via get_pitch_transcript, sets Page 1 duration_seconds to the start of that phrase via update_campaign while preserving existing pages, and reports the matched timestamp."
+        value: "Fetches word timestamps via get_pitch_transcript, sets Page 1 duration_seconds to the phrase start time via update_campaign while preserving existing pages, and reports the matched timestamp."

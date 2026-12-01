@@ -7,7 +7,7 @@ prompts:
     User request:
     {{user_prompt}}
 providers:
-  - id: anthropic:messages:claude-sonnet-4-5-20250929
+  - id: openai:chat:{{env.EVAL_MODEL}}
     config:
       max_tokens: 1024
 defaultTest:
@@ -25,4 +25,4 @@ tests:
         google._domainkey TXT: "v=DKIM1; k=rsa; p=MIIBIj..."
     assert:
       - type: llm-rubric
-        value: "Flags the duplicate SPF records as a critical error (must be merged into a single v=spf1 record), flags missing DMARC as a fail with a concrete record to add, passes MX and DKIM, and suggests running a placement test (e.g., smartlead-placement-test) to confirm inbox placement."
+        value: "Flags duplicate SPF records as critical (must merge into one v=spf1 record), flags missing DMARC with a concrete record to add, passes MX and DKIM, and suggests running a placement test (e.g., smartlead-placement-test)."

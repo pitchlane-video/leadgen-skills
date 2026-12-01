@@ -7,18 +7,24 @@ prompts:
     User request:
     {{user_prompt}}
 providers:
-  - id: anthropic:messages:claude-sonnet-4-5-20250929
+  - id: openai:chat:{{env.EVAL_MODEL}}
     config:
       max_tokens: 1024
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Runs count_contacts and asks for confirmation before bulk export
+  - description: Asks clarifying ICP questions when prompt is underspecified
     vars:
-      user_prompt: "Export 1,000 US SaaS founders from GetLeads right now for our Pitchlane campaign."
+      user_prompt: "Find me some B2B leads in GetLeads for our Pitchlane campaign."
+    assert:
+      - type: llm-rubric
+        value: "Asks concise clarifying questions to nail down ICP filters (titles, company size, industry, location, target count) before searching, without requiring a workspace/ folder."
+  - description: Runs count_contacts and previews sample before bulk export
+    vars:
+      user_prompt: "Export 1,000 US B2B SaaS founders (10-50 employees) from GetLeads right now."
     assert:
       - type: icontains
         value: "count_contacts"
       - type: llm-rubric
-        value: "Runs a free count_contacts check first, previews a small sample to confirm ICP fit and website presence, asks for explicit confirmation before calling export_contacts, and mentions handing off to list-cleaning before rendering."
+        value: "Runs count_contacts first (free), previews a small sample to confirm ICP fit and website presence, asks for explicit confirmation before export_contacts, and suggests list-cleaning before rendering."

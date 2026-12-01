@@ -9,33 +9,16 @@ metadata:
 
 # Pitchlane — Launch & Render Campaign
 
-Use this skill to take a recorded pitch video and a cleaned lead list (`leads/clean.csv`) through the full Pitchlane campaign flow using the official Pitchlane MCP (`https://mcp.pitchlane.com/mcp`).
+Launch a Pitchlane campaign via `https://mcp.pitchlane.com/mcp` from any pitch recording and lead CSV (optionally updating `campaign.yaml` / `renders/videos.json` if inside `workspace/`).
 
-## Step-by-Step Flow
+## Gather Missing Inputs First
+If not provided, ask concisely for: pitch file path or public URL, campaign name, page plan (default: prospect's website), and lead CSV path.
 
-1. **Upload the pitch video:**
-   - Local file → `create_media_upload` (then upload bytes to the returned URL).
-   - Public URL → `create_media_from_url`.
-   - Poll `get_media` until ready; record `pitchlane.media_id` in `campaign.yaml`.
-2. **Create the campaign:**
-   - Call `create_campaign` with the campaign name, `pitch_video` (`media_id`), and `pages` (e.g., Page 1: `lead_url` with `template: "website"` and auto-scroll; Page 2: optional static `url` such as a case study or booking page).
-   - If the user wants to clone an existing winning campaign or swap a re-recorded pitch while keeping pages, pass `from_campaign_id`.
-   - Poll `get_campaign` until status is `ready` and read `import_fields` (exact keys required for lead tools).
-   - Record `pitchlane.campaign_id` in `campaign.yaml`.
-   - If the user wants page switches synced to spoken cues in the pitch, run **`pitchlane-time-pages`** now before rendering.
-3. **Render EXACTLY 1 test video:**
-   - Take the **first** row from `leads/clean.csv`, keying fields **exactly** as `get_campaign`'s `import_fields` specifies.
-   - Call `create_or_update_video` with `render: true`.
-   - Poll `list_videos` until that video's status is `RENDERED`.
-   - Update `campaign.yaml` (`status: test_pending`, `pitchlane.test_video_id`).
-4. **HARD STOP — Human Test-Video Approval:**
-   - Share the rendered test video's `videoUrl` with the user and ask them to watch it.
-   - **Never** call `approve_test_video` until the user explicitly says yes to that exact video.
-5. **Approve & Batch Render Remaining Leads:**
-   - After explicit approval, call `approve_test_video` with that exact `video_id`.
-   - Confirm the remaining lead count and credit usage with the user.
-   - Call `add_videos` with the remaining leads and `render: "all"`.
-   - Verify queueing via `list_videos` (`add_videos` alone does not confirm renders were queued).
-   - Update `campaign.yaml` (`pitchlane.test_video_approved: true`, `status: rendering`).
-6. **Export Rendered Video Map:**
-   - Once renders finish (`list_videos` following `next_cursor`), write `renders/videos.json` per `workspace/SCHEMA.md` and report any failed leads separately so they are not pushed to the sequencer.
+## Steps
+1. **Upload pitch:** Local file → `create_media_upload` (then PUT bytes); public URL → `create_media_from_url`. Poll `get_media` until ready.
+2. **Create campaign:** Call `create_campaign` with name, `pitch_video` (`media_id`), and `pages` (use `from_campaign_id` when cloning or swapping a re-recorded pitch). Poll `get_campaign` until `ready` and read `import_fields`.
+   - If the user wants page switches synced to speech, run **`pitchlane-time-pages`** before rendering.
+3. **Render 1 test video:** Take the first lead, keyed **exactly** as `get_campaign`'s `import_fields` lists. Call `create_or_update_video` with `render: true`. Poll `list_videos` until `RENDERED`.
+4. **HARD STOP — Approval:** Send the user the test video's `videoUrl`. **Never** call `approve_test_video` until the user explicitly approves that exact video.
+5. **Approve & batch render:** Call `approve_test_video` with that video's `id`. Confirm the remaining lead count and credit spend with the user, then call `add_videos` with `render: "all"`. Verify queueing with `list_videos`.
+6. **Collect finished videos:** Paginate `list_videos` (`next_cursor`), output the `RENDERED` video map (writing `renders/videos.json` if in `workspace/`), and report any failed renders separately.

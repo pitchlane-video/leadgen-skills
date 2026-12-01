@@ -7,18 +7,18 @@ prompts:
     User request:
     {{user_prompt}}
 providers:
-  - id: anthropic:messages:claude-sonnet-4-5-20250929
+  - id: openai:chat:{{env.EVAL_MODEL}}
     config:
       max_tokens: 1024
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Delegates to smartlead-analytics and builds unified funnel with sample-size caveat
+  - description: Delegates to smartlead-analytics and computes funnel with sample-size caveat
     vars:
       user_prompt: "Pull analytics for our Smartlead + Pitchlane campaign. We sent 80 emails, 4 bounced, 9 video views, 1 positive reply."
     assert:
       - type: icontains
         value: "smartlead-analytics"
       - type: llm-rubric
-        value: "Calculates bounce rate (5% — flags as high/above 3-5% threshold), video view rate, and positive reply rate, explicitly notes the small sample size (<100 sends), and offers to run campaign-checkup."
+        value: "Calculates bounce rate (5%, flags as critical/stop threshold), computes view and positive reply rates using delivered (76), notes the small sample size (<100), and offers campaign-checkup."
