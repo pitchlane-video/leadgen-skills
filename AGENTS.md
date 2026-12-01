@@ -70,18 +70,20 @@ workspace/<client-slug>/
 
 Never improvise a multi-step workflow when a skill exists. Load the matching `SKILL.md` under [`skills/`](skills/) first:
 
-### Playbooks (`skills/playbooks/` — provider-agnostic except Pitchlane)
-* **`video-campaign`** — Full end-to-end campaign orchestrator (delegates to the skills below + whichever lead source & sequencer the user uses).
+### Playbooks (`skills/playbooks/` — generic across providers, except Pitchlane)
+Playbooks define the strategy and workflow, and delegate tool-specific execution to the matching provider skill under `skills/<provider>/`:
+* **`video-campaign`** — Full end-to-end campaign orchestrator (delegates to the playbooks below + whichever lead source & sequencer the user uses).
 * **`list-cleaning`** — Deduplicate leads, normalize URLs, pre-flight check websites, emit `clean.csv` + `skipped.csv`.
 * **`video-script`** — Draft 30–50s Pitchlane pitch scripts aligned to background page scrolling and offer CTA.
 * **`email-copy`** — Draft plain-text cold email sequences built around personalized video thumbnails and soft CTAs.
-* **`campaign-checkup`** — Regular ongoing monitoring: render health, sequencer metrics vs. Pitchlane video views, and bottlenecks.
-* **`deliverability-audit`** — Check sending domains & inboxes (MX, SPF, DKIM, DMARC, blacklists) and optionally hand off to a placement test.
+* **`analytics`** — Pull, normalize, and interpret outreach + video metrics across providers (delegates fetching to provider analytics skills such as `smartlead-analytics`).
+* **`campaign-checkup`** — Diagnostic playbook when a campaign isn't getting results (uses `analytics` + `deliverability-audit` + video/copy checks to isolate the bottleneck).
+* **`deliverability-audit`** — Check sending domains & inboxes (MX, SPF, DKIM, DMARC, blacklists) and optionally hand off to a provider placement test (e.g., `smartlead-placement-test`).
 
 ### Provider Skills (`skills/<provider>/`)
-* **Pitchlane (`skills/pitchlane/`):** `pitchlane-launch-campaign`, `pitchlane-time-pages`, `pitchlane-agency-ops`, `pitchlane-faster-videos`
+* **Pitchlane (`skills/pitchlane/`):** `pitchlane-launch-campaign`, `pitchlane-time-pages`, `pitchlane-faster-videos`
 * **GetLeads.io (`skills/getleads/`):** `getleads-source-leads`
-* **Smartlead (`skills/smartlead/`):** `smartlead-launch-sequence`, `smartlead-health-check`, `smartlead-placement-test`, `smartlead-sender-domain-matching`
+* **Smartlead (`skills/smartlead/`):** `smartlead-launch-sequence`, `smartlead-analytics`, `smartlead-health-check`, `smartlead-placement-test`, `smartlead-sender-domain-matching`
 
 *(If the user uses another lead source or sequencer not listed above, follow the same `workspace/SCHEMA.md` handoff files and ask whether to use CSV export or an API/MCP.)*
 

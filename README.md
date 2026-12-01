@@ -30,14 +30,11 @@ Skills are organized by provider under [`skills/`](skills/) and ship with inline
 
 ### Supported Stack (v1)
 
-| Stage | Provider | What it covers | Status |
-|---|---|---|---|
-| **Find & Enrich** | [GetLeads.io](skills/getleads/) | Source ICP leads, verify emails & company URLs | Community Baseline |
-| **Clean & Prepare** | [Playbooks](skills/playbooks/) | Lead list hygiene, URL pre-flight checks, video-first cold email copy | Official |
-| **Personalized Video** | [Pitchlane](skills/pitchlane/) | Upload pitch, time pages to transcript, test-video gate, batch render, agency ops | Official |
-| **Send & Sequence** | [Smartlead](skills/smartlead/) | Sync rendered videos + thumbnails into sequences, monitor replies & health | Community Baseline |
+<!-- SKILLS_TABLE:START -->
+_Skills are being added — run `bun run sync` to refresh this table._
+<!-- SKILLS_TABLE:END -->
 
-*(Each skill folder contains its own `SKILL.md` and inline `evals/`.)*
+*(This table is auto-generated from `skills/` on every push.)*
 
 ---
 

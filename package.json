@@ -4,6 +4,8 @@
   "description": "Agent skills and starter workspace for AI-driven lead generation and personalized video outreach.",
   "scripts": {
     "validate": "bun run scripts/validate-skills.ts",
+    "sync": "bun run scripts/sync-catalog.ts",
+    "sync:check": "bun run scripts/sync-catalog.ts --check",
     "eval": "bun run scripts/run-evals.ts"
   }
 }
