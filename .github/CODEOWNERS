@@ -1,10 +1,11 @@
-# Default maintainers
+# Default maintainers (Pitchlane can always review & merge any PR)
 * @pm990320
 
-# Pitchlane (official)
+# Pitchlane & Playbooks
 /skills/pitchlane/ @pm990320
 /skills/playbooks/ @pm990320
 
-# Partner providers — open a PR to claim ownership of your tool's folder!
+# Partner providers — vendors own their folder and can self-merge PRs
+# that touch ONLY /skills/<provider>/ once CI passes (never blocking Pitchlane releases).
 /skills/getleads/ @pm990320
 /skills/smartlead/ @pm990320

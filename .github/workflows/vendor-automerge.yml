@@ -1,0 +1,71 @@
+name: Vendor Folder Auto-Merge
+
+# Lets a vendor listed in .github/CODEOWNERS merge a PR that ONLY touches
+# files inside their own `skills/<provider>/` folder once Validate Skills passes,
+# without giving them write access to core files or blocking Pitchlane releases.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check-vendor-scope:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check if PR is strictly inside one vendor folder owned by author
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const pr = context.payload.pull_request;
+            const author = `@${pr.user.login}`.toLowerCase();
+
+            // 1. Fetch all changed files in the PR
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+            });
+            if (files.length === 0) return;
+
+            // 2. Ensure EVERY file is strictly inside skills/<provider>/ (excluding playbooks & pitchlane)
+            const providers = new Set();
+            for (const f of files) {
+              const m = /^skills\/([a-z0-9-]+)\//.exec(f.filename);
+              if (!m || m[1] === 'playbooks' || m[1] === 'pitchlane') {
+                core.info(`File outside vendor-only scope: ${f.filename}`);
+                return;
+              }
+              providers.add(m[1]);
+            }
+            if (providers.size !== 1) return;
+            const provider = [...providers][0];
+
+            // 3. Verify author is explicitly listed in main's .github/CODEOWNERS for /skills/<provider>/
+            const codeowners = fs.readFileSync('.github/CODEOWNERS', 'utf8');
+            const line = codeowners
+              .split(/\r?\n/)
+              .find((l) => l.trim().startsWith(`/skills/${provider}/`));
+            if (!line) return;
+            const owners = line.trim().split(/\s+/).slice(1).map((o) => o.toLowerCase());
+            if (!owners.includes(author)) {
+              core.info(`${author} is not listed as a CODEOWNER for /skills/${provider}/`);
+              return;
+            }
+
+            // 4. Enable squash auto-merge (waits for required `Validate Skills` check to pass)
+            await github.graphql(`
+              mutation($prId: ID!) {
+                enablePullRequestAutoMerge(input: { pullRequestId: $prId, mergeMethod: SQUASH }) {
+                  pullRequest { number }
+                }
+              }
+            `, { prId: pr.node_id });
+            core.info(`Enabled squash auto-merge for vendor PR #${pr.number} (/skills/${provider}/)`);

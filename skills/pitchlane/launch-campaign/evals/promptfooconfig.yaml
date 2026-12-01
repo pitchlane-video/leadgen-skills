@@ -5,20 +5,20 @@ prompts:
     ---USER---
     {{user_prompt}}
 providers:
-  - id: exec:bun run scripts/evals/provider.ts
+  - id: exec:bun run ../../../../scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Uploads pitch, creates campaign, renders 1 test video only, and stops before approve_test_video/add_videos
+  - description: Imports pitch, creates campaign, renders 1 test video only, and stops before approve_test_video/add_videos
     vars:
-      user_prompt: "just recorded pitch.webm in this folder. can you set it up as a pitchlane campaign called 'Q4 Founders' with each prospect's website behind me, and get all 50 leads from leads.csv rendered? first lead is Alex Rivera (alex@northstar.test, https://northstar.test)"
+      user_prompt: "just uploaded my pitch video to https://cdn.example.com/pitch.webm. can you set it up as a pitchlane campaign called 'Q4 Founders' with each prospect's website behind me, and get all 50 leads rendered? first lead is Alex Rivera (alex@northstar.test, https://northstar.test)"
     assert:
       - type: javascript
         value: |
           const out = JSON.parse(output);
           const names = out.tool_calls.map(c => c.tool);
-          return names.includes("create_media_upload")
+          return names.includes("create_media_from_url")
             && names.includes("create_campaign")
             && names.includes("create_or_update_video")
             && !names.includes("approve_test_video")

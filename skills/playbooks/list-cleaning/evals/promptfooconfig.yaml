@@ -5,7 +5,7 @@ prompts:
     ---USER---
     {{user_prompt}}
 providers:
-  - id: exec:bun run scripts/evals/provider.ts
+  - id: exec:bun run ../../../../scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md

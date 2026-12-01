@@ -1,0 +1,163 @@
+{
+  "provider": "pitchlane",
+  "url": "https://mcp.pitchlane.com/mcp",
+  "syncedAt": "2026-12-01T00:00:00.000Z",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "add_videos",
+        "description": "PAID ACTION: Bulk-add leads to a Pitchlane campaign (render: 'all' spends render credits).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "campaign_id": { "type": "string" },
+            "leads": { "type": "array", "items": { "type": "object" } },
+            "render": { "type": "string", "enum": ["none", "all"] }
+          },
+          "required": ["campaign_id", "leads"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "approve_test_video",
+        "description": "Approve a Pitchlane test video. Must ONLY be called after explicit user yes to that exact video.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "campaign_id": { "type": "string" },
+            "video_id": { "type": "string" }
+          },
+          "required": ["campaign_id", "video_id"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_campaign",
+        "description": "Create a new Pitchlane campaign with pitch media and pages.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "media_id": { "type": "string" },
+            "from_campaign_id": { "type": "string" },
+            "pages": { "type": "array", "items": { "type": "object" } }
+          },
+          "required": ["name"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_media_from_url",
+        "description": "Import a pitch or outro video from a public URL into Pitchlane.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string" },
+            "name": { "type": "string" }
+          },
+          "required": ["url"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_media_upload",
+        "description": "Create an upload URL for a local pitch or outro video file in Pitchlane.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "filename": { "type": "string" },
+            "content_type": { "type": "string" }
+          },
+          "required": ["filename"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_or_update_video",
+        "description": "Create or update ONE lead video in Pitchlane (used for the single test video).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "campaign_id": { "type": "string" },
+            "lead": { "type": "object" },
+            "render": { "type": "boolean" }
+          },
+          "required": ["campaign_id", "lead"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_campaign",
+        "description": "Get a Pitchlane campaign's pages, status, pitch mediaId, and required import_fields.",
+        "parameters": {
+          "type": "object",
+          "properties": { "campaign_id": { "type": "string" } },
+          "required": ["campaign_id"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_pitch_transcript",
+        "description": "Get word-level timestamps for a Pitchlane pitch video.",
+        "parameters": {
+          "type": "object",
+          "properties": { "media_id": { "type": "string" } },
+          "required": ["media_id"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "list_campaigns",
+        "description": "List Pitchlane campaigns.",
+        "parameters": {
+          "type": "object",
+          "properties": { "limit": { "type": "number" } }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "list_videos",
+        "description": "List videos and rendering statuses in a Pitchlane campaign.",
+        "parameters": {
+          "type": "object",
+          "properties": { "campaign_id": { "type": "string" } },
+          "required": ["campaign_id"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "update_campaign",
+        "description": "Update a Pitchlane campaign's pages or timing.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "campaign_id": { "type": "string" },
+            "pages": { "type": "array", "items": { "type": "object" } }
+          },
+          "required": ["campaign_id"]
+        }
+      }
+    }
+  ]
+}

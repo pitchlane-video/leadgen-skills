@@ -1,0 +1,55 @@
+{
+  "provider": "getleads",
+  "url": "https://app.getleads.io/api/mcp",
+  "syncedAt": "2026-12-01T00:00:00.000Z",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "count_contacts",
+        "description": "Free lookup: count B2B contacts matching ICP filters in GetLeads.io without spending credits.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "titles": { "type": "array", "items": { "type": "string" } },
+            "company_size": { "type": "string" },
+            "locations": { "type": "array", "items": { "type": "string" } },
+            "industries": { "type": "array", "items": { "type": "string" } },
+            "has_website": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "export_contacts",
+        "description": "PAID ACTION: Export contacts from GetLeads.io (consumes export credits).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": { "type": "number" },
+            "filters": { "type": "object" }
+          },
+          "required": ["limit"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "search_contacts",
+        "description": "Preview a small sample of matching contacts in GetLeads.io.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "titles": { "type": "array", "items": { "type": "string" } },
+            "company_size": { "type": "string" },
+            "locations": { "type": "array", "items": { "type": "string" } },
+            "limit": { "type": "number" }
+          }
+        }
+      }
+    }
+  ]
+}

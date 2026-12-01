@@ -1,0 +1,92 @@
+{
+  "provider": "smartlead",
+  "url": "https://mcp.smartlead.ai/mcp",
+  "syncedAt": "2026-12-01T00:00:00.000Z",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "smartlead_add_leads",
+        "description": "Upload leads with custom_fields to a Smartlead campaign.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "campaign_id": { "type": "string" },
+            "lead_list": { "type": "array", "items": { "type": "object" } }
+          },
+          "required": ["campaign_id", "lead_list"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "smartlead_create_campaign",
+        "description": "Create a new paused/draft Smartlead campaign.",
+        "parameters": {
+          "type": "object",
+          "properties": { "name": { "type": "string" } },
+          "required": ["name"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "smartlead_get_analytics",
+        "description": "Fetch campaign analytics from Smartlead.",
+        "parameters": {
+          "type": "object",
+          "properties": { "campaign_id": { "type": "string" } },
+          "required": ["campaign_id"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "smartlead_list_campaigns",
+        "description": "List Smartlead campaigns.",
+        "parameters": { "type": "object", "properties": {} }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "smartlead_list_email_accounts",
+        "description": "List Smartlead sending mailboxes with warmup, daily limits, and bounce stats.",
+        "parameters": { "type": "object", "properties": {} }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "smartlead_run_placement_test",
+        "description": "PAID ACTION: Trigger a SmartDelivery inbox placement test in Smartlead.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "subject": { "type": "string" },
+            "body": { "type": "string" }
+          },
+          "required": ["subject", "body"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "smartlead_set_campaign_status",
+        "description": "Start or pause a Smartlead campaign. Never START without explicit user sign-off.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "campaign_id": { "type": "string" },
+            "status": { "type": "string", "enum": ["START", "PAUSED"] }
+          },
+          "required": ["campaign_id", "status"]
+        }
+      }
+    }
+  ]
+}
