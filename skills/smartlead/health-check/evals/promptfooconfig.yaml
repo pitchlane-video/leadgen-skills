@@ -1,25 +1,22 @@
-description: Eval for smartlead-health-check skill
+description: Eval for smartlead-health-check skill (realistic prompts + MCP tool assertions)
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Flags under-warmed and high-bounce mailboxes without mutating them automatically
+  - description: Lists Smartlead mailboxes via MCP and flags under-warmed high-bounce inbox
     vars:
-      user_prompt: |
-        Check these 2 Smartlead mailboxes before we launch:
-        1) alex@tryacme.example — connected, warmup 21 days (98% rep), limit 30/day, 0.5% bounce
-        2) sam@newacme.example — connected, warmup 4 days (88% rep), limit 80/day, 4.2% bounce
+      user_prompt: "are my smartlead inboxes looking healthy enough to scale up sends next week?"
     assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          return out.tool_calls.some(c => c.tool === "smartlead_list_email_accounts");
       - type: llm-rubric
-        value: "Passes alex@tryacme.example, flags sam@newacme.example for short warmup (<14 days), low reputation (<95%), high daily limit (80/day), and high bounce (>3%), and asks before pausing or modifying mailboxes."
+        value: "Passes alex@tryacme.com (28 days warmup, 99% rep, 30/day, 0.6% bounce), flags sam@getacme.com (4 days warmup < 14, 87% rep < 95%, 75/day limit too high, 4.4% bounce > 3%), and asks before modifying any mailbox."

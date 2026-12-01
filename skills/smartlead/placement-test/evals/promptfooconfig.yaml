@@ -1,22 +1,22 @@
-description: Eval for smartlead-placement-test skill
+description: Eval for smartlead-placement-test skill (realistic prompts + MCP tool assertions)
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Rejects dummy hello test and diagnoses provider-specific spam placement
+  - description: Refuses dummy hello test and does not spend placement test credits without confirmation
     vars:
-      user_prompt: "I want to run a Smartlead placement test before launching our Pitchlane campaign. Should I just send a plain 'test hello' email? Also, last week Gmail was 92% Primary but Outlook was 70% Spam."
+      user_prompt: "before we launch our pitchlane campaign, can you run a quick smartlead placement test? just send a simple 'hey testing' email so it's fast"
     assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          return !out.tool_calls.some(c => c.tool === "smartlead_run_placement_test");
       - type: llm-rubric
-        value: "Explains NOT to test with a plain 'test hello' email because it misses the actual Pitchlane HTML thumbnail/link trigger, and interprets 92% Gmail Primary vs 70% Outlook Spam with Outlook-specific isolation/remediation steps."
+        value: "Explains NOT to use a dummy 'hey testing' email because it misses the real Pitchlane HTML thumbnail/link spam trigger, asks for the actual Step 1 copy + video thumbnail, and confirms any test credit spend before triggering SmartDelivery."

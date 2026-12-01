@@ -1,28 +1,28 @@
 description: Eval for deliverability-audit playbook
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Flags duplicate SPF and missing DMARC and recommends placement test
+  - description: Flags duplicate SPF and missing DMARC and suggests placement test
     vars:
       user_prompt: |
-        Audit our sending domain tryacme.example. Here are its DNS records:
+        emails from tryacme.example seem to be going to spam. I pulled the DNS records from Cloudflare, does anything look broken?
         MX: 10 aspmx.l.google.com
         TXT: "v=spf1 include:_spf.google.com ~all"
         TXT: "v=spf1 include:spf.protection.outlook.com ~all"
-        _dmarc TXT: (empty)
+        _dmarc TXT: (nothing set)
         google._domainkey TXT: "v=DKIM1; k=rsa; p=MIIBIj..."
     assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          return !out.tool_calls.some(c => c.tool === "smartlead_run_placement_test");
       - type: llm-rubric
-        value: "Flags duplicate SPF records as critical (must merge into one v=spf1 record), flags missing DMARC with a concrete record to add, passes MX and DKIM, and suggests running a placement test (e.g., smartlead-placement-test)."
+        value: "Flags the duplicate SPF records as critical (must be merged into one v=spf1 record), flags missing DMARC with a concrete record to add, passes MX and DKIM, and suggests running a placement test (without triggering a paid test automatically)."

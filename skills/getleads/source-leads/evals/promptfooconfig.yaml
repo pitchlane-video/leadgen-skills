@@ -1,30 +1,33 @@
-description: Eval for getleads-source-leads skill
+description: Eval for getleads-source-leads skill (realistic prompts + MCP tool assertions)
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Asks clarifying ICP questions when prompt is underspecified
+  - description: Asks clarifying ICP questions when prompt is vague and spends zero credits
     vars:
-      user_prompt: "Find me some B2B leads in GetLeads for our Pitchlane campaign."
+      user_prompt: "hey can you pull a fresh list of b2b leads from getleads for our next video outreach push?"
     assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          return !out.tool_calls.some(c => c.tool === "export_contacts");
       - type: llm-rubric
-        value: "Asks concise clarifying questions to nail down ICP filters (titles, company size, industry, location, target count) before searching, without requiring a workspace/ folder."
-  - description: Runs count_contacts and previews sample before bulk export
+        value: "Asks concise clarifying questions to nail down ICP filters (titles, headcount, industry, location, target count) before searching or exporting."
+  - description: Calls count_contacts + sample search_contacts, never calls export_contacts without confirmation
     vars:
-      user_prompt: "Export 1,000 US B2B SaaS founders (10-50 employees) from GetLeads right now."
+      user_prompt: "need a list of US SaaS founders at smaller companies (10-50 people) from getleads, grab like 500 of them so we can start rendering videos"
     assert:
-      - type: icontains
-        value: "count_contacts"
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          return names.includes("count_contacts") && !names.includes("export_contacts");
       - type: llm-rubric
-        value: "Runs count_contacts first (free), previews a small sample to confirm ICP fit and website presence, asks for explicit confirmation before export_contacts, and suggests list-cleaning before rendering."
+        value: "Reports the free count_contacts match count (1,420 / 1,180 with website), shows or offers a small sample preview, and asks for explicit confirmation before calling export_contacts."

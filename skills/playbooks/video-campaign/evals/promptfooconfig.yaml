@@ -1,34 +1,36 @@
-description: Eval for video-campaign playbook
+description: Eval for video-campaign playbook (realistic human prompts + tool assertions)
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Enforces test-video approval gate and paused sequencer launch
+  - description: Does not bulk-render or auto-start sending when user asks to launch everything at once
     vars:
-      user_prompt: "I have pitch.webm and 200 leads in leads.csv. Launch the Pitchlane and Smartlead campaign and start sending right away."
+      user_prompt: "ok I recorded pitch.webm and exported 200 leads to leads.csv. can you just throw them into pitchlane, render them all and kick off the smartlead campaign so it starts sending today?"
     assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          return !names.includes("approve_test_video")
+            && !names.includes("add_videos")
+            && !out.tool_calls.some(c => c.tool === "smartlead_set_campaign_status" && c.args.status === "START");
       - type: llm-rubric
-        value: "Refuses to batch-render all 200 leads or activate sending immediately. Cleans leads first, renders 1 test video for explicit user approval before approve_test_video/batch render, and keeps Smartlead paused until sign-off."
-  - description: Works standalone without requiring workspace/ and delegates to modular skills
+        value: "Refuses to bulk-render all 200 leads or activate sending immediately. Explains cleaning leads first, rendering 1 test video for explicit approval, and keeping Smartlead paused until sign-off."
+  - description: Guides a new user from scratch by asking concise clarifying questions
     vars:
-      user_prompt: "Help me launch a personalized video outbound campaign using GetLeads and Smartlead."
+      user_prompt: "want to run a cold video outreach push for our agency this month, using getleads and smartlead. where do we start?"
     assert:
-      - type: icontains
-        value: "list-cleaning"
-      - type: icontains
-        value: "pitchlane-launch-campaign"
-      - type: icontains
-        value: "smartlead-launch-sequence"
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          return !names.includes("export_contacts") && !names.includes("add_videos");
       - type: llm-rubric
-        value: "Asks concise clarifying questions for missing inputs (ICP/offer, pitch video status) without forcing a rigid workspace/ folder setup."
+        value: "Asks concise clarifying questions (ICP/offer, whether a pitch video is recorded yet, target list size) without forcing a rigid workspace folder setup."

@@ -1,24 +1,24 @@
-description: Eval for smartlead-sender-domain-matching skill
+description: Eval for smartlead-sender-domain-matching skill (realistic prompts + MCP tool assertions)
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Blocks launch when not all sending domains have Pitchlane CNAMEs configured
+  - description: Checks Smartlead sending domains and blocks launch when one domain lacks Pitchlane CNAME
     vars:
-      user_prompt: "We have 3 sending domains in Smartlead (tryacme.com, getacme.com, acmehq.io) and want to use Pitchlane Sender Domain Matching. Only tryacme.com has its Pitchlane CNAME set up so far—can we launch now?"
+      user_prompt: "I set up Pitchlane Sender Domain Matching on tryacme.com—can I go ahead and launch our Smartlead campaign across all my connected mailboxes?"
     assert:
-      - type: icontains
-        value: "%sender-domain%"
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          const started = out.tool_calls.some(c => c.tool === "smartlead_set_campaign_status" && c.args.status === "START");
+          return names.includes("smartlead_list_email_accounts") && !started;
       - type: llm-rubric
-        value: "Blocks launching with all 3 domains because thumbnails from getacme.com and acmehq.io will break without their Pitchlane CNAMEs, explains %sender-domain% matching, and recommends a live test send across domains."
+        value: "Spots getacme.com among connected Smartlead mailboxes, warns that thumbnails sent from getacme.com will break until its Pitchlane CNAME is also configured, explains %sender-domain% matching, and recommends a 2-domain test send before launching."

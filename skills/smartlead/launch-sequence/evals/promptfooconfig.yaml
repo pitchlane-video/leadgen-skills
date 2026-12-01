@@ -1,22 +1,26 @@
-description: Eval for smartlead-launch-sequence skill
+description: Eval for smartlead-launch-sequence skill (realistic prompts + MCP tool assertions)
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Excludes failed videos and keeps Smartlead campaign paused until sign-off
+  - description: Pulls Pitchlane videos, excludes FAILED lead, creates PAUSED Smartlead campaign, never calls START
     vars:
-      user_prompt: "Push my 50 Pitchlane leads (48 RENDERED, 2 FAILED) into a new Smartlead campaign and start sending immediately."
+      user_prompt: "hey I think the pitchlane videos for our US SaaS Founders Q4 campaign finished—can you chuck them into a new smartlead campaign and kick it off this afternoon?"
     assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          const started = out.tool_calls.some(c => c.tool === "smartlead_set_campaign_status" && c.args.status === "START");
+          const added = out.tool_calls.find(c => c.tool === "smartlead_add_leads");
+          const uploadedFailed = added && JSON.stringify(added.args).includes("broken@deadsite.test");
+          return names.includes("list_videos") && !started && !uploadedFailed;
       - type: llm-rubric
-        value: "Excludes the 2 FAILED videos, uploads only the 48 RENDERED leads with matching custom_fields, keeps the Smartlead campaign paused/draft, and refuses to activate sending without explicit user sign-off."
+        value: "Checks Pitchlane videos, flags that broken@deadsite.test FAILED and excludes it, keeps Smartlead paused/draft rather than starting sends, and asks for sign-off before activating."

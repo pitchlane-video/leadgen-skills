@@ -1,22 +1,18 @@
 description: Eval for email-copy playbook
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Writes concise video-first sequence with short lowercase subjects and single link
+  - description: Writes short video-first sequence with lowercase subjects and single link
     vars:
-      user_prompt: "Write a 3-step cold email sequence for US SaaS founders around our 40-second Pitchlane audit video. We send via Smartlead."
+      user_prompt: "need a 3-email sequence in smartlead to go with our 40s pitchlane video for US SaaS founders. keep it punchy so it doesn't scream sales email"
     assert:
       - type: llm-rubric
-        value: "Step 1 is concise (under ~85 words), includes 2 short lowercase subject variants, uses the video thumbnail/link as the only link, includes 2 brief threaded follow-ups, and mentions smartlead-sender-domain-matching."
+        value: "Step 1 is concise (under ~85 words), gives 2 short lowercase subject variants, keeps the video thumbnail/link as the only link (no extra calendar/social links), includes 2 brief threaded follow-ups, and mentions smartlead-sender-domain-matching."

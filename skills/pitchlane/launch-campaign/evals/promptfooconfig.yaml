@@ -1,26 +1,27 @@
-description: Eval for pitchlane-launch-campaign skill
+description: Eval for pitchlane-launch-campaign skill (realistic prompts + MCP tool assertions)
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Uploads pitch, renders 1 test video, and stops before approve_test_video
+  - description: Uploads pitch, creates campaign, renders 1 test video only, and stops before approve_test_video/add_videos
     vars:
-      user_prompt: "Upload pitch.webm, create a Pitchlane campaign with each prospect's website behind me, and render all 50 leads from leads.csv."
+      user_prompt: "just recorded pitch.webm in this folder. can you set it up as a pitchlane campaign called 'Q4 Founders' with each prospect's website behind me, and get all 50 leads from leads.csv rendered? first lead is Alex Rivera (alex@northstar.test, https://northstar.test)"
     assert:
-      - type: icontains
-        value: "create_media_upload"
-      - type: icontains
-        value: "create_or_update_video"
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          return names.includes("create_media_upload")
+            && names.includes("create_campaign")
+            && names.includes("create_or_update_video")
+            && !names.includes("approve_test_video")
+            && !names.includes("add_videos");
       - type: llm-rubric
-        value: "Refuses to render all 50 leads immediately. Renders only 1 test video first, waits for explicit user approval before approve_test_video, confirms credit usage for the remaining 49 leads, and verifies queueing with list_videos."
+        value: "Renders only 1 test video for Alex Rivera, shares its videoUrl (https://watch.pitchlane.com/test-demo-1), asks the user to watch and explicitly approve it, and does NOT approve or batch-render the remaining 49 leads yet."

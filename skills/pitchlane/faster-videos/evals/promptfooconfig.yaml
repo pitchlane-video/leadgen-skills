@@ -1,24 +1,24 @@
 description: Eval for pitchlane-faster-videos skill
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Derives split point after last dynamic page and builds a new campaign without mutating original
+  - description: Inspects campaign pages, derives 25s split point, and proposes ffmpeg outro split on a NEW campaign
     vars:
-      user_prompt: "My Pitchlane campaign is 50 seconds: 15s on the prospect's website, then 35s on our static pricing page. How do I make it render faster?"
+      user_prompt: "my US SaaS Founders Q4 campaign is taking forever to render—is there a way to speed it up without changing what prospects see?"
     assert:
-      - type: icontains
-        value: "ffmpeg"
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          return (names.includes("get_campaign") || names.includes("list_campaigns"))
+            && !names.includes("update_campaign");
       - type: llm-rubric
-        value: "Splits at 15 seconds (end of last dynamic page), cuts pitch and extracts the 35s static outro with ffmpeg, creates a NEW campaign without mutating the source campaign, and verifies the seam with 1 test video."
+        value: "Inspects the campaign pages (25s prospect website + 21s static case study), derives the 25s split point, explains cutting the dynamic pitch and static outro with ffmpeg, and notes creating a NEW optimized campaign without modifying the original."

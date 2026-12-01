@@ -6,6 +6,7 @@
     "validate": "bun run scripts/validate-skills.ts",
     "sync": "bun run scripts/sync-catalog.ts",
     "sync:check": "bun run scripts/sync-catalog.ts --check",
-    "eval": "bun run scripts/run-evals.ts"
+    "sync:mcp": "bun run scripts/evals/sync-mcp-schemas.ts",
+    "eval": "bun run scripts/evals/run.ts"
   }
 }

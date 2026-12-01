@@ -1,30 +1,29 @@
 description: Eval for campaign-checkup playbook
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Isolates video/offer bottleneck when views are high but replies are low
+  - description: Pulls Smartlead + Pitchlane data and isolates video/offer bottleneck (high clicks, low replies)
     vars:
-      user_prompt: "Our Smartlead campaign sent 500 emails, 0.8% bounce, 95 prospects watched our Pitchlane video (19%), but we only got 2 replies. Why isn't this working?"
+      user_prompt: "we've sent like 500 emails on our US SaaS Founders Q4 campaign and barely anyone is replying, what's going on?"
     assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          return names.includes("smartlead_get_analytics");
       - type: llm-rubric
-        value: "Recognizes deliverability and clicks are healthy (0.8% bounce, 19% views) and isolates the bottleneck to the video pitch, page visuals/timing, or offer/CTA rather than blaming DNS/deliverability."
+        value: "Uses the pulled numbers (0.8% bounce, 95 clicks / ~19% click rate, only 3 replies / 1 positive) to conclude deliverability and thumbnail clicks are healthy and isolates the #1 bottleneck to the video pitch, page visuals/timing, or offer/CTA—giving 2-3 focused fixes."
   - description: Isolates deliverability when views and replies are near zero
     vars:
-      user_prompt: "We sent 400 emails in Smartlead, 1% bounce, only 3 video views (0.75%) and 0 replies."
+      user_prompt: "sent 400 emails last week on a new campaign, almost no bounces (1%), only 2 people clicked the video and 0 replies. feels like nobody is even seeing them"
     assert:
-      - type: icontains
-        value: "deliverability-audit"
       - type: llm-rubric
-        value: "Identifies deliverability / spam placement (and checking sender domain matching / placement test) as the #1 suspect."
+        value: "Identifies deliverability / spam placement as the #1 suspect and recommends deliverability-audit, sender health / placement test, and checking sender domain matching rather than rewriting the video script first."

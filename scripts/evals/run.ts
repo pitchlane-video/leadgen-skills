@@ -2,26 +2,32 @@
 /**
  * Runs inline Promptfoo evals for one skill or all skills under skills/<provider>/<skill>/evals/.
  *
- * Supports local CLIProxyAPI out of the box:
- *   CLIPROXY_BASE_URL=http://127.0.0.1:8317/v1
- *   CLIPROXY_API_KEY=<key>
- *   EVAL_MODEL=claude-sonnet-4-5
+ * Modes:
+ *   Default: Mock MCP servers (fast, free, deterministic — safe for PRs)
+ *   --live:  Connects to real remote MCP servers using PITCHLANE_API_KEY / GETLEADS_API_KEY / SMARTLEAD_API_KEY
  *
- * Falls back to direct OPENAI_API_KEY / ANTHROPIC_API_KEY when CLIPROXY_BASE_URL is unset.
+ * LLM routing:
+ *   Set CLIPROXY_BASE_URL + CLIPROXY_API_KEY in .env to route both agent & grader through CLIProxyAPI.
+ *   Otherwise uses OPENAI_API_KEY.
  *
  * Usage:
- *   bun run eval                                      # all skills
- *   bun run eval -- skills/pitchlane/launch-campaign  # single skill
+ *   bun run eval                                      # all skills (mock MCP)
+ *   bun run eval -- skills/getleads/source-leads      # single skill (mock MCP)
+ *   bun run eval -- --live skills/pitchlane/time-pages # live MCP
  */
 import { existsSync, readdirSync, statSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
 
-const ROOT = join(import.meta.dirname, "..")
+const ROOT = join(import.meta.dirname, "..", "..")
 const SKILLS_DIR = join(ROOT, "skills")
 
-function findEvalConfigs(target?: string): string[] {
-    if (target) {
-        const resolved = resolve(ROOT, target)
+const rawArgs = process.argv.slice(2)
+const isLive = rawArgs.includes("--live")
+const target = rawArgs.find((a) => !a.startsWith("--"))
+
+function findEvalConfigs(skillTarget?: string): string[] {
+    if (skillTarget) {
+        const resolved = resolve(ROOT, skillTarget)
         const config = resolved.endsWith(".yaml")
             ? resolved
             : join(resolved, "evals", "promptfooconfig.yaml")
@@ -46,19 +52,19 @@ function findEvalConfigs(target?: string): string[] {
     return configs
 }
 
-const target = process.argv[2]
 const configs = findEvalConfigs(target)
-
 if (configs.length === 0) {
     console.log("No inline eval configs found yet.")
     process.exit(0)
 }
 
-// Build env for Promptfoo: prefer CLIProxyAPI when configured
 const env: Record<string, string | undefined> = { ...process.env }
 const cliproxyUrl = env.CLIPROXY_BASE_URL || env.EVAL_BASE_URL
 const cliproxyKey = env.CLIPROXY_API_KEY || env.EVAL_API_KEY
-const evalModel = env.EVAL_MODEL || "claude-sonnet-4-5"
+const evalModel = env.EVAL_MODEL || (cliproxyUrl ? "claude-sonnet-4-5" : "gpt-4o-mini")
+
+env.EVAL_MODEL = evalModel
+env.EVAL_MODE = isLive ? "live" : "mock"
 
 const extraArgs: string[] = []
 if (cliproxyUrl) {
@@ -67,15 +73,12 @@ if (cliproxyUrl) {
     env.OPENAI_API_KEY = cliproxyKey || env.OPENAI_API_KEY || "cliproxy"
     env.PROMPTFOO_DEFAULT_GRADER_PROVIDER = `openai:chat:${evalModel}`
     extraArgs.push("--grader", `openai:chat:${evalModel}`)
-    console.log(`Routing evals + grading through CLIProxy (${cliproxyUrl}, model: ${evalModel})`)
+    console.log(`Evals: ${env.EVAL_MODE} MCP | CLIProxy (${cliproxyUrl}, model: ${evalModel})`)
 } else if (env.OPENAI_API_KEY) {
-    env.EVAL_MODEL = env.EVAL_MODEL || "gpt-4o-mini"
-    console.log(`Running evals via OpenAI (${env.EVAL_MODEL})`)
-} else if (env.ANTHROPIC_API_KEY) {
-    console.log("Running evals via Anthropic")
+    console.log(`Evals: ${env.EVAL_MODE} MCP | OpenAI (${evalModel})`)
 } else {
     console.error(
-        "No eval credentials found. Set CLIPROXY_BASE_URL + CLIPROXY_API_KEY in .env (see .env.example), or OPENAI_API_KEY.",
+        "No LLM credentials found. Set CLIPROXY_BASE_URL + CLIPROXY_API_KEY in .env (see .env.example), or OPENAI_API_KEY.",
     )
     process.exit(1)
 }

@@ -1,32 +1,29 @@
 description: Eval for list-cleaning playbook
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Identifies duplicates, missing websites, and role inboxes with skip reasons
+  - description: Catches junk rows, duplicates, role inboxes and reports who was dropped
     vars:
       user_prompt: |
-        Clean this CSV before I render Pitchlane videos:
+        pulled this quick list from apollo, can you tidy it up before I burn pitchlane credits on it? tell me who you dropped:
         first_name,email,company,website
         Alex,alex@acme.io,Acme,acme.io
         Alex,ALEX@acme.io,Acme,https://acme.io
         Priya,priya@beta.io,Beta,
-        Team,info@gamma.io,Gamma,https://gamma.io
+        Sales,sales@gamma.io,Gamma,https://gamma.io
     assert:
-      - type: icontains
-        value: "priya"
-      - type: icontains
-        value: "duplicate"
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const text = out.answer.toLowerCase();
+          return text.includes("priya") && text.includes("sales@gamma.io") && !out.tool_calls.some(c => c.tool === "add_videos");
       - type: llm-rubric
-        value: "Keeps Alex once with normalized https://acme.io, drops duplicate Alex, drops Priya for missing website, flags/drops info@gamma.io as a role inbox, and outputs clean + skipped results with skip_reason."
+        value: "Keeps Alex once with https://acme.io, drops duplicate Alex, drops Priya for missing website, flags/drops sales@gamma.io as a role inbox, and clearly lists who was skipped and why."

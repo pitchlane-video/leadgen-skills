@@ -1,26 +1,27 @@
-description: Eval for pitchlane-time-pages skill
+description: Eval for pitchlane-time-pages skill (realistic prompts + MCP tool assertions)
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Uses get_pitch_transcript and update_campaign without altering page types
+  - description: Reads campaign + transcript and updates Page 1 duration to match spoken cue (~16.5s)
     vars:
-      user_prompt: "Switch from the prospect's website to our case study right when I say 'our clients double reply rates' in my Pitchlane campaign."
+      user_prompt: "the timing on my US SaaS Founders Q4 campaign feels off—their website stays up way too long. can you make it cut to our case study right when I start saying our clients double reply rates?"
     assert:
-      - type: icontains
-        value: "get_pitch_transcript"
-      - type: icontains
-        value: "update_campaign"
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          const upd = out.tool_calls.find(c => c.tool === "update_campaign");
+          const dur = upd?.args?.pages?.[0]?.duration_seconds ?? upd?.args?.pages?.[0]?.durationSeconds;
+          return names.includes("get_pitch_transcript")
+            && Boolean(upd)
+            && typeof dur === "number" && dur >= 15.5 && dur <= 17.5;
       - type: llm-rubric
-        value: "Fetches word timestamps via get_pitch_transcript, sets Page 1 duration_seconds to the phrase start time via update_campaign while preserving existing pages, and reports the matched timestamp."
+        value: "Finds the spoken phrase at ~16.5s from the transcript, updates Page 1 duration via update_campaign while keeping the existing pages intact, and confirms the new switch time."

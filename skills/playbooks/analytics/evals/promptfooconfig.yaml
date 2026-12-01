@@ -1,24 +1,23 @@
 description: Eval for analytics playbook
 prompts:
   - |
-    System instructions:
     {{skill}}
-
-    User request:
+    ---USER---
     {{user_prompt}}
 providers:
-  - id: openai:chat:{{env.EVAL_MODEL}}
-    config:
-      max_tokens: 1024
+  - id: exec:bun run scripts/evals/provider.ts
 defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Delegates to smartlead-analytics and computes funnel with sample-size caveat
+  - description: Pulls live Smartlead stats via MCP and asks for Pitchlane dashboard views
     vars:
-      user_prompt: "Pull analytics for our Smartlead + Pitchlane campaign. We sent 80 emails, 4 bounced, 9 video views, 1 positive reply."
+      user_prompt: "how is our US SaaS Founders Q4 campaign doing? give me the numbers"
     assert:
-      - type: icontains
-        value: "smartlead-analytics"
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          return names.includes("smartlead_get_analytics");
       - type: llm-rubric
-        value: "Calculates bounce rate (5%, flags as critical/stop threshold), computes view and positive reply rates using delivered (76), notes the small sample size (<100), and offers campaign-checkup."
+        value: "Computes rates using delivered (496) as denominator, notes open tracking is off, flags the low reply rate relative to high clicks (95 clicks vs 3 replies), and notes that Pitchlane video view analytics need to be checked in the Pitchlane dashboard."
