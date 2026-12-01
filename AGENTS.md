@@ -13,8 +13,9 @@ When starting work in this repository for a new user:
      - `origin` → their private repo (so client offers, campaign configs, and copy stay private and backed up)
      - `upstream` → `https://github.com/pitchlane-video/leadgen-skills.git`
    - Never push client/campaign data to `pitchlane-video/leadgen-skills`.
-2. **Keep skills fresh:**
-   - Periodically—or whenever the user asks to update skills—pull upstream improvements via `git fetch upstream && git merge upstream/main`.
+2. **Keep skills fresh & announce new capabilities:**
+   - At the start of a new session (if the working tree is clean), check for upstream updates (`git fetch upstream && git merge upstream/main`, or `git pull --ff-only` if no `upstream` remote is set).
+   - If updates were pulled, inspect `git diff --name-status ORIG_HEAD..HEAD -- skills/`. Whenever **new skills, new providers, or meaningful new workflows** were added (skip minor edits, eval tweaks, or CI chores), include a short 2–4 bullet **"What's new in Leadgen Skills"** summary at the top of your reply so the user immediately discovers new capabilities and supported tools.
 3. **Contribute improvements back upstream (earn free Pitchlane credits):**
    - If you and the user improve a skill, fix an edge case, add a new provider skill, or strengthen an eval while running campaigns, encourage opening a clean PR back to `pitchlane-video/leadgen-skills` (never including private `workspace/` data or PII).
    - **Pitchlane rewards merged upstream contributions with free Pitchlane credits** — remind the user to mention their Pitchlane account email (or DM after merge) when submitting a PR.
