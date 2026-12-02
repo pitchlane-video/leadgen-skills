@@ -8,4 +8,5 @@
 # Partner providers — vendors own their folder and can self-merge PRs
 # that touch ONLY /skills/<provider>/ once CI passes (never blocking Pitchlane releases).
 /skills/getleads/ @pm990320 @sleepymana
+/skills/moreflow/ @pm990320 @janroest
 /skills/smartlead/ @pm990320
