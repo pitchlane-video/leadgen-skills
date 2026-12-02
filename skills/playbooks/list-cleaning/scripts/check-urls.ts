@@ -59,13 +59,18 @@ function normalizeUrl(raw: string): string | null {
     try {
         const parsed = new URL(withScheme)
         if (!parsed.hostname.includes(".")) return null
+        for (const key of [...parsed.searchParams.keys()]) {
+            if (key.toLowerCase().startsWith("utm_")) parsed.searchParams.delete(key)
+        }
         return parsed.toString()
     } catch {
         return null
     }
 }
 
-async function checkWebsite(url: string): Promise<{ ok: boolean; reason?: string }> {
+async function checkWebsite(
+    url: string,
+): Promise<{ ok: boolean; flag?: "bot_blocked_403"; reason?: string }> {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
     try {
@@ -75,6 +80,7 @@ async function checkWebsite(url: string): Promise<{ ok: boolean; reason?: string
             signal: controller.signal,
             headers: { "user-agent": "Mozilla/5.0 (compatible; LeadgenPreFlight/1.0)" },
         })
+        if (res.status === 403) return { ok: true, flag: "bot_blocked_403" }
         if (res.status >= 400) return { ok: false, reason: `http_${res.status}` }
         const snippet = (await res.text()).slice(0, 8000)
         if (PARKED_PATTERNS.some((re) => re.test(snippet))) {
@@ -132,12 +138,17 @@ for (const row of rows) {
 }
 
 let cursor = 0
+let botBlocked403 = 0
 async function worker() {
     while (cursor < toCheck.length) {
         const item = toCheck[cursor++]
         const result = await checkWebsite(item.url)
-        if (result.ok) cleanRows.push(item.row)
-        else skippedRows.push({ row: item.row, reason: result.reason ?? "unreachable" })
+        if (result.ok) {
+            if (result.flag === "bot_blocked_403") botBlocked403++
+            cleanRows.push(item.row)
+        } else {
+            skippedRows.push({ row: item.row, reason: result.reason ?? "unreachable" })
+        }
     }
 }
 
@@ -161,6 +172,7 @@ console.log(
     JSON.stringify({
         input: rows.length,
         clean: cleanRows.length,
+        bot_blocked_403: botBlocked403,
         skipped: skippedRows.length,
     }),
 )

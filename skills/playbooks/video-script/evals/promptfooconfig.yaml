@@ -10,9 +10,9 @@ defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Writes natural 30-50s script with page switch cue and no fake personalization
+  - description: Follows staged ICP -> Pages (Page 1 dynamic) -> 2-3 Script Variations flow, never says prospect name, avoids bad hooks, <= 90s ideal
     vars:
-      user_prompt: "I hate writing scripts—we're targeting small B2B SaaS founders (10-50 ppl) offering a free outbound video teardown. gonna show their site first then switch to our case study page. write me something natural I can record in one take"
+      user_prompt: "I hate writing scripts—we're targeting small B2B SaaS founders (10-50 ppl) offering a free outbound video teardown. Our cleaned CSV has website for everyone. We want to show their site first then switch to our case study page. Give me script options I can pick from."
     assert:
       - type: llm-rubric
-        value: "Produces a conversational 30-50 second script (~75-130 words), avoids fake homepage-specific claims that won't apply to every prospect, includes a clear page-switch cue for Page 2, and closes with a single soft CTA."
+        value: "Keeps Page 1 dynamic (prospect's website), offers 2-3 distinct options for key sections (especially the first 7-second hook and CTA—including low-friction alternatives), avoids 'Hi, my name is...' openers, never says a prospect's name in the spoken script, targets <= 90s (max 2m), only references elements guaranteed on screen, and includes a clear page-switch cue for Page 2."

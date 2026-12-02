@@ -1,0 +1,18 @@
+description: Eval for spintax playbook
+prompts:
+  - |
+    {{skill}}
+    ---USER---
+    {{user_prompt}}
+providers:
+  - id: exec:bun run ../../../../scripts/evals/provider.ts
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Produces semantic spintax (not synonym swaps) and preserves merge tags
+    vars:
+      user_prompt: "We're sending 3,000 emails in Smartlead. Add spintax to this locked email: 'Hi {{first_name}}, I recorded a quick video walking through how we help B2B SaaS teams double demo bookings. Mind if I send it over?'"
+    assert:
+      - type: llm-rubric
+        value: "Produces Smartlead-compatible {a|b|c} spintax where variations genuinely differ in sentence structure/framing (not just synonym swaps like Hi/Hey or quick/brief), preserves {{first_name}} intact, and shows sample rendered outputs."

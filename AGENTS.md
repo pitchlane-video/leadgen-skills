@@ -78,15 +78,19 @@ Never improvise a multi-step workflow when a skill exists. Load the matching `SK
 ### Playbooks (`skills/playbooks/` — generic across providers, except Pitchlane)
 Playbooks define the strategy and workflow, and delegate tool-specific execution to the matching provider skill under `skills/<provider>/`:
 * **`video-campaign`** — Full end-to-end campaign orchestrator (delegates to the playbooks below + whichever lead source & sequencer the user uses).
-* **`list-cleaning`** — Deduplicate leads, normalize URLs, pre-flight check websites, emit `clean.csv` + `skipped.csv`.
-* **`video-script`** — Draft 30–50s Pitchlane pitch scripts aligned to background page scrolling and offer CTA.
-* **`email-copy`** — Draft plain-text cold email sequences built around personalized video thumbnails and soft CTAs.
-* **`analytics`** — Pull, normalize, and interpret outreach + video metrics across providers (delegates fetching to provider analytics skills such as `smartlead-analytics`).
-* **`campaign-checkup`** — Diagnostic playbook when a campaign isn't getting results (uses `analytics` + `deliverability-audit` + video/copy checks to isolate the bottleneck).
-* **`deliverability-audit`** — Check sending domains & inboxes (MX, SPF, DKIM, DMARC, blacklists) and optionally hand off to a provider placement test (e.g., `smartlead-placement-test`).
+* **`list-cleaning`** — Deduplicate leads, clean names/companies, verify ICP fit, normalize URLs, pre-flight check websites, emit `clean.csv` + `skipped.csv`.
+* **`campaign-design`** — Choose the right video-delivery pattern (Patterns 1–4) and set sequence, rendering, and tracking-off defaults before drafting scripts or emails.
+* **`video-script`** — Draft Pitchlane pitch scripts (ideally ≤ 90s, hard max 2m) with a 4-stage flow, strong 7s hook, Page 1 dynamic, and optional static proof pages / outro.
+* **`case-study-visual`** — Build 16:9 (`1920x1080`) Pitchlane-safe static proof visuals (HTML/PNG) keeping the speaker-bubble safe zone clear.
+* **`email-copy`** — Draft cold email sequences congruent with the video script and chosen delivery pattern, using Pitchlane's real thumbnail variables.
+* **`spintax`** — Add semantic spintax (at higher volumes) in the user's sequencer syntax and verify every expanded email with `scripts/expand-spintax.ts`.
+* **`pre-launch-check`** — 5-point Go/No-Go flight check right before activating sends (congruency, rendered videos, merge tags, deliverability, paused state).
+* **`analytics`** — Pull, normalize, and interpret outreach + video metrics across providers (tracking-off aware, normalized to `video_emails_delivered`).
+* **`campaign-checkup`** — Diagnostic playbook when a campaign isn't getting results (audits actual sent messages + `analytics` + `deliverability-audit` + video/copy checks).
+* **`deliverability-audit`** — Check sending domains & inboxes (MX, SPF, DKIM, DMARC, spam lists via `scripts/check-dns.ts`, and SMTP bounce codes) and optionally hand off to a provider placement test.
 
 ### Provider Skills (`skills/<provider>/`)
-* **Pitchlane (`skills/pitchlane/`):** `pitchlane-launch-campaign`, `pitchlane-time-pages`, `pitchlane-faster-videos`
+* **Pitchlane (`skills/pitchlane/`):** `pitchlane-launch-campaign`, `pitchlane-time-pages`
 * **GetLeads.io (`skills/getleads/`):** `getleads-source-leads`
 * **Smartlead (`skills/smartlead/`):** `smartlead-launch-sequence`, `smartlead-analytics`, `smartlead-health-check`, `smartlead-placement-test`, `smartlead-sender-domain-matching`
 

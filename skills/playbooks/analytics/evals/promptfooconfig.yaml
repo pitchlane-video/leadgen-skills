@@ -20,4 +20,4 @@ tests:
           const names = out.tool_calls.map(c => c.tool);
           return names.includes("smartlead_get_analytics");
       - type: llm-rubric
-        value: "Computes rates using delivered (496) as denominator, notes open tracking is off, flags the low reply rate relative to high clicks (95 clicks vs 3 replies), and notes that Pitchlane video view analytics need to be checked in the Pitchlane dashboard."
+        value: "Computes rates using delivered (496) as denominator, notes open tracking is off (and may flag that link/click tracking appears enabled given 95 clicks), flags the low reply rate relative to clicks/engagement (3 replies / 1 positive), and asks for or notes checking Pitchlane video views and watch-through/completion rate."

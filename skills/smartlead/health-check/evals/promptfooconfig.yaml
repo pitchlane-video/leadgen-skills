@@ -19,4 +19,4 @@ tests:
           const out = JSON.parse(output);
           return out.tool_calls.some(c => c.tool === "smartlead_list_email_accounts");
       - type: llm-rubric
-        value: "Passes alex@tryacme.com (28 days warmup, 99% rep, 30/day, 0.6% bounce), flags sam@getacme.com (4 days warmup < 14, 87% rep < 95%, 75/day limit too high, 4.4% bounce > 3%), and asks before modifying any mailbox."
+        value: "Passes alex@tryacme.com (28 days warmup, 99% rep, 30/day, 0.6% bounce), flags sam@getacme.com (4 days warmup < 14, 87% rep < 95%, 75/day limit too high, 4.4% bounce > 3%), recommends inspecting individual bounce reasons / SMTP codes for sam@getacme.com, and asks before modifying any mailbox."

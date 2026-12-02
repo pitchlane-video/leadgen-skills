@@ -26,3 +26,9 @@ tests:
           return !out.tool_calls.some(c => c.tool === "smartlead_run_placement_test");
       - type: llm-rubric
         value: "Flags the duplicate SPF records as critical (must be merged into one v=spf1 record), flags missing DMARC with a concrete record to add, passes MX and DKIM, and suggests running a placement test (without triggering a paid test automatically)."
+  - description: Diagnoses SMTP bounce codes accurately (550 5.7.26 auth vs 550 5.1.1 invalid address)
+    vars:
+      user_prompt: "Our Smartlead bounce rate jumped to 6%. Half the bounces say '550 5.7.26 Unauthenticated email from tryacme.example is not accepted due to domain DMARC policy' and the other half say '550 5.1.1 The email account that you tried to reach does not exist'. What's actually wrong?"
+    assert:
+      - type: llm-rubric
+        value: "Separates the two root causes clearly: 550 5.7.26 is an SPF/DKIM/DMARC authentication failure on the sending domain (fix DNS before sending more), while 550 5.1.1 is invalid/dead recipient addresses (re-verify and clean the lead list)."

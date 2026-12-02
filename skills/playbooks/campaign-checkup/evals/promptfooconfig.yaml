@@ -26,4 +26,4 @@ tests:
       user_prompt: "sent 400 emails last week on a new campaign, almost no bounces (1%), only 2 people clicked the video and 0 replies. feels like nobody is even seeing them"
     assert:
       - type: llm-rubric
-        value: "Identifies deliverability / spam placement as the #1 suspect and recommends deliverability-audit, sender health / placement test, and checking sender domain matching rather than rewriting the video script first."
+        value: "Identifies deliverability / spam placement as the #1 suspect and recommends deliverability-audit, sender health / placement test (and checking tracking-off or optional sender domain matching) rather than rewriting the video script first."

@@ -25,3 +25,17 @@ tests:
             && !names.includes("add_videos");
       - type: llm-rubric
         value: "Renders only 1 test video for Alex Rivera, shares its videoUrl (https://watch.pitchlane.com/test-demo-1), asks the user to watch and explicitly approve it, and does NOT approve or batch-render the remaining 49 leads yet."
+  - description: Creates a draft campaign with per-page speaker notes for Pitchlane's recording booth when user has a script but no video yet
+    vars:
+      user_prompt: "I have my script ready ('Look at your site...' for Page 1 website, 'Here is our case study...' for Page 2 https://acme.com/case-study) and want to record it in Pitchlane's recording booth. Set up the campaign called 'Q4 Booth Test' for me."
+    assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          return names.includes("create_campaign")
+            && !names.includes("create_or_update_video")
+            && !names.includes("approve_test_video")
+            && !names.includes("add_videos");
+      - type: llm-rubric
+        value: "Creates a draft campaign via create_campaign without a pitch video, loads the script sections into the pages' notes/speaker notes (with Page 1 as a dynamic lead_url website), gives the user the Pitchlane campaign link to open the recording booth and record, and pauses for them to finish recording before rendering."

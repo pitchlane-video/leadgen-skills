@@ -1,0 +1,18 @@
+description: Eval for campaign-design playbook
+prompts:
+  - |
+    {{skill}}
+    ---USER---
+    {{user_prompt}}
+providers:
+  - id: exec:bun run ../../../../scripts/evals/provider.ts
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Presents the 4 video-delivery patterns, warns against Email 1 video at high volume, and advises disabling tracking
+    vars:
+      user_prompt: "We want to send 2,000 cold emails next month with Pitchlane videos. Should we just put the video thumbnail in email 1 or is there a better way to structure the campaign?"
+    assert:
+      - type: llm-rubric
+        value: "Warns that putting video directly in Email 1 is risky for deliverability (especially at 2,000/mo volume—only suitable at low volume with Sender Domain Matching), presents the 3 safer alternatives (permission-based Email 1, pure cold Email 1 + video in Email 2, and 'oops forgot to attach' quick follow-up), recommends disabling open and link tracking and keeping Email 1 plain text, and lets the user choose."

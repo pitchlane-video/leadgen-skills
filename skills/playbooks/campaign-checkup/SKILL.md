@@ -12,16 +12,20 @@ metadata:
 Run when a campaign isn't getting views, clicks, or replies. Work top-down through the funnel—never guess.
 
 ## 1. Gather Facts
-- Pull numbers via **`analytics`** (delegating to the user's provider skill, e.g., **`smartlead-analytics`**) or ask for: sent, bounced, video views, replies, positive replies.
+- Pull numbers via **`analytics`** (delegating to the user's provider skill, e.g., **`smartlead-analytics`**) or ask for: sent, bounced, video views, average watch-through rate, replies, positive replies.
 - Check Pitchlane render status (`list_videos`) to rule out failed renders or broken links.
+- **Audit 3–5 actual sent messages** (from the sequencer or user screenshots/exports) alongside each recipient's title, company, website, and rendered video:
+  - Check **lead ↔ ICP ↔ offer ↔ video ↔ email copy congruency** (does the spoken pitch and email actually fit the people who received it, or are off-ICP companies / wrong titles slipping through?).
+  - Check for broken `{{thumbnailEmbed}}` / `{{thumbnailEmbedSmartleadSenderDomain}}`, blank or unrendered merge tags, or awkward uncleaned company/first names.
 
 ## 2. Isolate the Bottleneck
 | Pattern | Primary Suspect | Next Action |
 |---|---|---|
 | **Bounce > 3%** | Unverified / stale list | Re-run **`list-cleaning`**; tighten verification at the lead source. |
-| **Views < 5% + near-zero replies** | **Deliverability / spam** or weak subject/thumbnail | Run **`deliverability-audit`** + provider health/placement skills (`smartlead-health-check`, `smartlead-placement-test`, `smartlead-sender-domain-matching`). Check if open tracking or extra links hurt placement. |
-| **Views ≥ 10% + replies < 2%** | **Video pitch, visuals, or offer/CTA** | Watch 2–3 rendered videos: check broken/cookie-walled backgrounds, late page switches (`pitchlane-time-pages`), pitch length > 50s (`video-script`), or high-friction CTA (`email-copy`). |
-| **"Wrong person / not relevant" replies** | **ICP targeting** | Tighten title, headcount, and industry filters before sourcing more leads. |
+| **Views < 5% + near-zero replies** | **Deliverability / spam**, Pattern 1 at high volume, or weak subject/hook | Run **`deliverability-audit`** + provider health/placement skills (`smartlead-health-check`, `smartlead-placement-test`, `smartlead-sender-domain-matching`). Confirm **open/link tracking is OFF**; if sending video in Email 1 at high volume, switch to Patterns 2–4 (**`campaign-design`**) and add semantic **`spintax`**. |
+| **Views ≥ 10% + low watch-through** | **First-7-second hook** or broken background | Watch 2–3 rendered videos: check for weak intros (*"Hi, my name is..."*), dead/cookie-walled backgrounds, or mistimed switches (**`video-script`**, **`pitchlane-time-pages`**). |
+| **Views ≥ 10% + strong watch-through + replies < 2%** | **Offer, CTA, or list/script mismatch** | Check pitch length (`> 90s–2m`), verify list ↔ offer ↔ script congruency, and test a lower-friction CTA (**`video-script`**, **`email-copy`**). |
+| **"Wrong person / not relevant" replies** | **ICP targeting** | Tighten title, headcount, and industry filters + ICP fit check in **`list-cleaning`** before sourcing more leads. |
 | **High Pitchlane render failures** | Dead / bot-blocked URLs | Re-run **`list-cleaning`** (`scripts/check-urls.ts`). |
 
 ## 3. Output

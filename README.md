@@ -14,7 +14,7 @@ No terminal setup or config editing required. Open **Claude Code**, **Cursor**, 
 > 1. Whether I'm running outbound for myself or for agency clients (and my first brand/offer + ICP).
 > 2. Which tools I use for lead sourcing and email sending (e.g. GetLeads.io, Pitchlane, Smartlead) so you can connect their MCPs and walk me through signing in.
 > 3. Whether I have a GitHub account so you can set up a private copy of this repo for my campaigns with `upstream` pointed here for skill updates.
-> 4. My sending domains and whether I already have a pitch video recorded or need a script first.
+> 4. My sending domains and CTA/booking link (no pitch video needed upfront—you'll help me script and record it when we're ready).
 >
 > Once you have my answers, scaffold my first `workspace/` folder and guide me through launching my first personalized video campaign.
 
@@ -24,7 +24,7 @@ Your agent will interview you, wire up your private workspace and tools, and wal
 
 ## What This Turns Your AI Into
 
-* **Drop in an ICP + a 45-second pitch video → get a live campaign:** Your agent sources and verifies leads in **GetLeads.io**, strips dead or broken websites before you spend credits, creates a **Pitchlane** campaign timed to your spoken script, renders **1 test video** for your approval, and pushes the finished videos straight into **Smartlead**.
+* **Start with just an ICP & offer → get a live campaign:** Your agent sources and verifies leads in **GetLeads.io**, strips dead or broken websites before you spend credits, drafts your 30–50s pitch script and guides you to record it, creates a **Pitchlane** campaign timed to your spoken words, renders **1 test video** for your approval, and pushes the finished videos straight into **Smartlead**.
 * **Built-in guardrails:** Your agent will never approve a test video without your explicit yes, never burn render or export credits on a full list without confirming the count first, and never send a cold sequence until you sign off on the copy.
 * **Agency-ready workspace:** Organized around `workspace/<client>/offers/<offer>/campaigns/<campaign>/` with standardized YAML/JSON/CSV files so you can run dozens of clients and offers cleanly—and pull upstream skill improvements anytime.
 
@@ -41,8 +41,8 @@ Skills are organized by provider under [`skills/`](skills/) and ship with inline
 
 | Provider | Support Level | Interface | Skills | Evals Coverage |
 |---|---|---|---|---|
-| [playbooks](skills/playbooks/) | Official | PLAYBOOK, SCRIPT | 7 | 7/7 |
-| [pitchlane](skills/pitchlane/) | Official | SCRIPT, MCP | 3 | 3/3 |
+| [playbooks](skills/playbooks/) | Official | PLAYBOOK, SCRIPT | 11 | 11/11 |
+| [pitchlane](skills/pitchlane/) | Official | MCP | 2 | 2/2 |
 | [getleads](skills/getleads/) | Community Baseline | MCP | 1 | 1/1 |
 | [smartlead](skills/smartlead/) | Community Baseline | MCP | 5 | 5/5 |
 
@@ -52,20 +52,23 @@ Skills are organized by provider under [`skills/`](skills/) and ship with inline
 |---|---|---|---|---|
 | [`analytics`](skills/playbooks/analytics/SKILL.md) | playbooks | Official | Yes (1 test) | Pull, normalize, and interpret cold outreach and personalized video funnel metrics across any sequencer and Pitchlane. |
 | [`campaign-checkup`](skills/playbooks/campaign-checkup/SKILL.md) | playbooks | Official | Yes (2 tests) | Diagnose why a personalized video cold outreach campaign is not getting results. |
-| [`deliverability-audit`](skills/playbooks/deliverability-audit/SKILL.md) | playbooks | Official | Yes (1 test) | Audit cold email sending domains and inboxes by checking MX, SPF, DKIM, DMARC, custom tracking domain, and spam-list ... |
-| [`email-copy`](skills/playbooks/email-copy/SKILL.md) | playbooks | Official | Yes (1 test) | Write plain-text cold email sequences designed around Pitchlane personalized video thumbnails and low-friction CTAs. |
+| [`campaign-design`](skills/playbooks/campaign-design/SKILL.md) | playbooks | Official | Yes (1 test) | Design the overall video + email sending architecture before writing scripts or email copy. |
+| [`case-study-visual`](skills/playbooks/case-study-visual/SKILL.md) | playbooks | Official | Yes (1 test) | Create a clean, high-contrast 16:9 static visual or HTML slide (from a tweet, customer quote, metric, or product scre... |
+| [`deliverability-audit`](skills/playbooks/deliverability-audit/SKILL.md) | playbooks | Official | Yes (2 tests) | Audit cold email sending domains and inboxes by checking MX, SPF, DKIM, DMARC, optional Pitchlane video domain / SDM ... |
+| [`email-copy`](skills/playbooks/email-copy/SKILL.md) | playbooks | Official | Yes (1 test) | Write concise, ready-to-copy cold email sequences tailored to the chosen Pitchlane video-delivery pattern and finaliz... |
 | [`list-cleaning`](skills/playbooks/list-cleaning/SKILL.md) | playbooks | Official | Yes (1 test) | Clean, deduplicate, and pre-flight validate any lead CSV before spending Pitchlane render credits or sending emails. |
+| [`pre-launch-check`](skills/playbooks/pre-launch-check/SKILL.md) | playbooks | Official | Yes (1 test) | Run a final Go/No-Go pre-launch audit across lead list, ICP congruency, Pitchlane renders, email copy, merge variable... |
+| [`spintax`](skills/playbooks/spintax/SKILL.md) | playbooks | Official | Yes (1 test) | Add semantic spintax variations to locked cold email copy for higher-volume outreach, using sequencer-specific syntax... |
 | [`video-campaign`](skills/playbooks/video-campaign/SKILL.md) | playbooks | Official | Yes (2 tests) | Run an end-to-end personalized video outbound campaign from ICP and lead sourcing through list cleaning, Pitchlane re... |
-| [`video-script`](skills/playbooks/video-script/SKILL.md) | playbooks | Official | Yes (1 test) | Write a 30 to 50 second Pitchlane personalized video pitch script paced to background website scrolling and page tran... |
-| [`pitchlane-faster-videos`](skills/pitchlane/faster-videos/SKILL.md) | pitchlane | Official | Yes (1 test) | Speed up Pitchlane rendering using the outro trick — splits off the static tail of a rendered video with ffmpeg into ... |
-| [`pitchlane-launch-campaign`](skills/pitchlane/launch-campaign/SKILL.md) | pitchlane | Official | Yes (1 test) | Upload a pitch recording, create a Pitchlane campaign, render 1 test video, wait for explicit user approval, and batc... |
+| [`video-script`](skills/playbooks/video-script/SKILL.md) | playbooks | Official | Yes (1 test) | Interactively design a Pitchlane page plan (Page 1 always dynamic) and write one or more spoken video pitch scripts (... |
+| [`pitchlane-launch-campaign`](skills/pitchlane/launch-campaign/SKILL.md) | pitchlane | Official | Yes (2 tests) | Create and launch a Pitchlane campaign via the Pitchlane MCP (https://mcp.pitchlane.com/mcp)—either as a draft with p... |
 | [`pitchlane-time-pages`](skills/pitchlane/time-pages/SKILL.md) | pitchlane | Official | Yes (1 test) | Align Pitchlane background page transitions to exact spoken cues in a pitch video using word-level timestamps from ge... |
 | [`getleads-source-leads`](skills/getleads/source-leads/SKILL.md) | getleads | Community | Yes (2 tests) | Source, filter, count, iteratively refine, and export verified B2B ICP leads using the GetLeads.io MCP server (https:... |
-| [`smartlead-analytics`](skills/smartlead/analytics/SKILL.md) | smartlead | Community | Yes (1 test) | Pull campaign, sequence-step, A/B variant, bounce, click, and reply metrics from Smartlead via the Smartlead MCP (htt... |
-| [`smartlead-health-check`](skills/smartlead/health-check/SKILL.md) | smartlead | Community | Yes (1 test) | Inspect Smartlead sending mailbox warmup status, daily send limits, bounce rates, and disconnect errors via the Smart... |
+| [`smartlead-analytics`](skills/smartlead/analytics/SKILL.md) | smartlead | Community | Yes (1 test) | Pull campaign, sequence-step, A/B variant, bounce, reply, tracking, and sample sent-message data from Smartlead via t... |
+| [`smartlead-health-check`](skills/smartlead/health-check/SKILL.md) | smartlead | Community | Yes (1 test) | Inspect Smartlead sending mailbox warmup status, daily send limits, individual bounce reasons, and disconnect errors ... |
 | [`smartlead-launch-sequence`](skills/smartlead/launch-sequence/SKILL.md) | smartlead | Community | Yes (1 test) | Push rendered Pitchlane videos and thumbnails into a paused Smartlead campaign via the Smartlead MCP (https://mcp.sma... |
-| [`smartlead-placement-test`](skills/smartlead/placement-test/SKILL.md) | smartlead | Community | Yes (1 test) | Run and interpret an inbox placement test (SmartDelivery) in Smartlead to verify Primary vs. |
-| [`smartlead-sender-domain-matching`](skills/smartlead/sender-domain-matching/SKILL.md) | smartlead | Community | Yes (1 test) | Set up and verify Pitchlane Sender Domain Matching in Smartlead using Smartlead's %sender-domain% variable so every v... |
+| [`smartlead-placement-test`](skills/smartlead/placement-test/SKILL.md) | smartlead | Community | Yes (1 test) | Run and interpret an inbox placement test (SmartDelivery) in Smartlead to isolate inbox/domain reputation from copy/H... |
+| [`smartlead-sender-domain-matching`](skills/smartlead/sender-domain-matching/SKILL.md) | smartlead | Community | Yes (1 test) | Set up and verify optional Pitchlane Sender Domain Matching in Smartlead using Smartlead's %sender-domain% variable, ... |
 <!-- SKILLS_TABLE:END -->
 
 *(This table is auto-generated from `skills/` on every push.)*

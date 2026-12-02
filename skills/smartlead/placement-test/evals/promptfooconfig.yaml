@@ -10,7 +10,7 @@ defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Refuses dummy hello test and does not spend placement test credits without confirmation
+  - description: Explains corporate baseline vs actual campaign copy (including video step) and confirms credits before triggering SmartDelivery
     vars:
       user_prompt: "before we launch our pitchlane campaign, can you run a quick smartlead placement test? just send a simple 'hey testing' email so it's fast"
     assert:
@@ -19,4 +19,4 @@ tests:
           const out = JSON.parse(output);
           return !out.tool_calls.some(c => c.tool === "smartlead_run_placement_test");
       - type: llm-rubric
-        value: "Explains NOT to use a dummy 'hey testing' email because it misses the real Pitchlane HTML thumbnail/link spam trigger, asks for the actual Step 1 copy + video thumbnail, and confirms any test credit spend before triggering SmartDelivery."
+        value: "Explains the two-part isolation approach: a normal plain-text corporate-style email checks inbox/domain health baseline, while testing the actual campaign email(s) (including the video-bearing step with a real rendered Pitchlane thumbnail/link) catches HTML/link/copy triggers; asks for the copy and confirms any credit spend before triggering SmartDelivery."

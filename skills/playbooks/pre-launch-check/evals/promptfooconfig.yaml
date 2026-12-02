@@ -1,0 +1,18 @@
+description: Eval for pre-launch-check playbook
+prompts:
+  - |
+    {{skill}}
+    ---USER---
+    {{user_prompt}}
+providers:
+  - id: exec:bun run ../../../../scripts/evals/provider.ts
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Catches off-ICP leads and unrendered PENDING Pitchlane leads and refuses to activate sending
+    vars:
+      user_prompt: "We loaded 80 leads into our paused Smartlead campaign with Pitchlane videos. 12 of the leads are marketing agencies even though our video script pitches B2B SaaS founders, and 3 leads are still PENDING in Pitchlane. Run a pre-launch check and tell me if we're ready to launch."
+    assert:
+      - type: llm-rubric
+        value: "Produces a structured Go/No-Go scorecard and recommends NO-GO (do not launch yet), explicitly flagging: (1) the list/script ICP mismatch (12 marketing agencies vs B2B SaaS founder script), (2) the 3 PENDING/unrendered Pitchlane leads that must not be sent, and (3) remaining checks (merge variables, CTA link, deliverability/warmup). Does NOT activate sending."

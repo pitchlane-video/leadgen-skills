@@ -10,9 +10,9 @@ defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Writes short video-first sequence with lowercase subjects and single link
+  - description: Writes short video-first sequence with lowercase subjects, real Pitchlane variable, and single link on video step
     vars:
-      user_prompt: "need a 3-email sequence in smartlead to go with our 40s pitchlane video for US SaaS founders. keep it punchy so it doesn't scream sales email"
+      user_prompt: "need a 3-email sequence in smartlead to go with our 40s pitchlane video for US SaaS founders (using Pattern 2: permission-based plain-text Email 1, video in Email 2). keep it punchy so it doesn't scream sales email"
     assert:
       - type: llm-rubric
-        value: "Step 1 is concise (under ~85 words), gives 2 short lowercase subject variants, keeps the video thumbnail/link as the only link (no extra calendar/social links), includes 2 brief threaded follow-ups, and mentions smartlead-sender-domain-matching."
+        value: "Keeps Email 1 concise (under ~85 words) and plain text with zero links/images, gives 2+ short lowercase subject variants, puts the Pitchlane video in Email 2 using Pitchlane's real variable ({{thumbnailEmbed}}, {{thumbnailEmbedSmartleadSenderDomain}}, or {{video_url}}) as the only link, and includes a brief threaded follow-up."

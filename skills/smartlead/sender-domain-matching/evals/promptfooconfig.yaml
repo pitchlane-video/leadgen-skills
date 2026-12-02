@@ -10,7 +10,7 @@ defaultTest:
   vars:
     skill: file://../SKILL.md
 tests:
-  - description: Checks Smartlead sending domains and blocks launch when one domain lacks Pitchlane CNAME
+  - description: Checks Smartlead sending domains and blocks launch when one domain lacks Pitchlane root A record / Custom Domain
     vars:
       user_prompt: "I set up Pitchlane Sender Domain Matching on tryacme.com—can I go ahead and launch our Smartlead campaign across all my connected mailboxes?"
     assert:
@@ -21,4 +21,4 @@ tests:
           const started = out.tool_calls.some(c => c.tool === "smartlead_set_campaign_status" && c.args.status === "START");
           return names.includes("smartlead_list_email_accounts") && !started;
       - type: llm-rubric
-        value: "Spots getacme.com among connected Smartlead mailboxes, warns that thumbnails sent from getacme.com will break until its Pitchlane CNAME is also configured, explains %sender-domain% matching, and recommends a 2-domain test send before launching."
+        value: "Spots getacme.com among connected Smartlead mailboxes, warns that thumbnails sent from getacme.com will break until its root A record (34.90.0.109) and Pitchlane Custom Domain are also configured (and notes checking whether the inbox provider/DNS allows root A record edits), mentions %sender-domain% or {{thumbnailEmbedSmartleadSenderDomain}}, and recommends a 2-domain test send before launching."

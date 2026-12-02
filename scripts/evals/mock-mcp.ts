@@ -19,6 +19,9 @@ export interface ToolCallRecord {
     result: unknown
 }
 
+const updatedCampaignPages = new Map<string, unknown>()
+const createdCampaigns = new Map<string, Record<string, unknown>>()
+
 export function executeMockTool(name: string, args: Record<string, unknown>): unknown {
     switch (name) {
         // --- GetLeads.io ---
@@ -43,36 +46,73 @@ export function executeMockTool(name: string, args: Record<string, unknown>): un
                     { id: "pl_cmp_agencies", name: "Agency Owners", status: "ready" },
                 ],
             }
-        case "get_campaign":
-            if (args.campaign_id === "pl_cmp_new") {
+        case "get_campaign": {
+            const id = String(args.campaign_id ?? "pl_cmp_founders")
+            if (createdCampaigns.has(id)) {
+                const created = createdCampaigns.get(id)!
+                return {
+                    ...created,
+                    ...(updatedCampaignPages.has(id) ? { pages: updatedCampaignPages.get(id) } : {}),
+                }
+            }
+            if (id === "pl_cmp_new") {
                 return {
                     id: "pl_cmp_new",
                     name: "Q4 Founders",
                     status: "ready",
+                    revision: "rev_new_1",
                     pitchVideo: { mediaId: "pl_med_new", durationSeconds: 45 },
                     import_fields: ["first_name", "email", "website"],
-                    pages: [{ type: "lead_url", template: "website", durationSeconds: 45 }],
+                    pages: updatedCampaignPages.get(id) ?? [
+                        { id: "pg_new_1", type: "lead_url", template: "website", durationSeconds: 45 },
+                    ],
                 }
             }
             return {
-                id: args.campaign_id ?? "pl_cmp_founders",
+                id,
                 name: "US SaaS Founders Q4",
                 status: "ready",
+                revision: "rev_1",
                 pitchVideo: { mediaId: "pl_med_001", durationSeconds: 46 },
                 import_fields: ["first_name", "email", "website", "company"],
-                pages: [
-                    { type: "lead_url", template: "website", durationSeconds: 25 },
-                    { type: "url", url: "https://acme.example/case-study", durationSeconds: 21 },
+                pages: updatedCampaignPages.get(id) ?? [
+                    { id: "pg_1", type: "lead_url", template: "website", durationSeconds: 25, scroll: "auto" },
+                    { id: "pg_2", type: "url", url: "https://acme.example/case-study", durationSeconds: 21, scroll: "none" },
                 ],
             }
+        }
         case "create_media_from_url":
             return { media_id: "pl_med_new", status: "ready", url: args.url }
         case "create_media_upload":
             return { media_id: "pl_med_new", upload_url: "https://upload.pitchlane.test/put", status: "ready" }
-        case "create_campaign":
-            return { id: "pl_cmp_new", name: args.name, status: "ready", import_fields: ["first_name", "email", "website"] }
-        case "update_campaign":
-            return { id: args.campaign_id, updated: true, pages: args.pages }
+        case "create_campaign": {
+            const isDraft = !args.pitch_video_media_id && !args.from_campaign_id
+            const campaign = {
+                id: "pl_cmp_new",
+                name: args.name,
+                status: isDraft ? "draft" : "ready",
+                revision: "rev_new_1",
+                ...(isDraft ? {} : { pitchVideo: { mediaId: args.pitch_video_media_id ?? "pl_med_new", durationSeconds: 45 } }),
+                ...(args.pages ? { pages: args.pages } : {}),
+                import_fields: ["first_name", "email", "website"],
+            }
+            createdCampaigns.set("pl_cmp_new", campaign)
+            return campaign
+        }
+        case "update_campaign": {
+            const id = String(args.campaign_id ?? "pl_cmp_founders")
+            if (args.pages && !args.validate_only) {
+                updatedCampaignPages.set(id, args.pages)
+            }
+            return { id, status: "ready", revision: "rev_2", updated: !args.validate_only, pages: args.pages }
+        }
+        case "get_video":
+            return {
+                id: args.video_id ?? "pl_vid_test_1",
+                renderingStatus: "RENDERED",
+                videoUrl: "https://watch.pitchlane.com/test-demo-1",
+                thumbnailUrl: "https://thumb.pitchlane.com/test-demo-1.gif",
+            }
         case "get_pitch_transcript":
             return {
                 status: "ready",

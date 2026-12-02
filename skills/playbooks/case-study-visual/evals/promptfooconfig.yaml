@@ -1,0 +1,18 @@
+description: Eval for case-study-visual playbook
+prompts:
+  - |
+    {{skill}}
+    ---USER---
+    {{user_prompt}}
+providers:
+  - id: exec:bun run ../../../../scripts/evals/provider.ts
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Designs a 16:9 Pitchlane-safe case study graphic keeping the speaker bubble safe zone clear
+    vars:
+      user_prompt: "Turn this customer quote into a static Pitchlane background page: 'Pitchlane 3x'd our cold email reply rate in 2 weeks — Sarah Chen, VP Growth at Acme'. My speaker bubble is in the bottom-left."
+    assert:
+      - type: llm-rubric
+        value: "Designs or generates a clean 16:9 (1920x1080) static visual/HTML slide using the exact quote and attribution provided (no fabricated metrics), explicitly keeps the bottom-left speaker-bubble safe zone clear, and keeps the layout scannable for video viewing."
