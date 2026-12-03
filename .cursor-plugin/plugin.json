@@ -1,0 +1,55 @@
+{
+  "name": "pitchlane-leadgen-skills",
+  "displayName": "Pitchlane Leadgen Skills",
+  "version": "1.0.0",
+  "description": "Open-source outbound playbooks and provider skills (Pitchlane, GetLeads.io, Smartlead) for running personalized video cold-outreach campaigns with built-in approval gates.",
+  "author": {
+    "name": "Pitchlane",
+    "email": "support@pitchlane.com"
+  },
+  "publisher": "Pitchlane",
+  "homepage": "https://pitchlane.com/mcp",
+  "repository": "https://github.com/pitchlane-video/leadgen-skills",
+  "license": "MIT",
+  "logo": ".cursor-plugin/icon.png",
+  "category": "sales",
+  "keywords": [
+    "pitchlane",
+    "personalized-video",
+    "cold-outreach",
+    "lead-generation",
+    "mcp",
+    "smartlead",
+    "getleads",
+    "outbound"
+  ],
+  "tags": [
+    "outbound",
+    "video-prospecting",
+    "cold-email",
+    "leadgen",
+    "mcp"
+  ],
+  "skills": [
+    "./skills/playbooks/analytics",
+    "./skills/playbooks/campaign-checkup",
+    "./skills/playbooks/campaign-design",
+    "./skills/playbooks/case-study-visual",
+    "./skills/playbooks/deliverability-audit",
+    "./skills/playbooks/email-copy",
+    "./skills/playbooks/list-cleaning",
+    "./skills/playbooks/pre-launch-check",
+    "./skills/playbooks/spintax",
+    "./skills/playbooks/video-campaign",
+    "./skills/playbooks/video-script",
+    "./skills/pitchlane/launch-campaign",
+    "./skills/pitchlane/time-pages",
+    "./skills/getleads/source-leads",
+    "./skills/smartlead/analytics",
+    "./skills/smartlead/health-check",
+    "./skills/smartlead/launch-sequence",
+    "./skills/smartlead/placement-test",
+    "./skills/smartlead/sender-domain-matching"
+  ],
+  "mcpServers": "./.mcp.json"
+}
