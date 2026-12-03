@@ -1,0 +1,22 @@
+description: Eval for instantly-analytics skill (realistic prompts + MCP tool assertions)
+prompts:
+  - |
+    {{skill}}
+    ---USER---
+    {{user_prompt}}
+providers:
+  - id: exec:bun run ../../../../scripts/evals/provider.ts
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Pulls live Instantly analytics and normalizes rates using delivered count
+    vars:
+      user_prompt: "pull the latest Instantly numbers for our US SaaS Founders Q4 campaign"
+    assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          return out.tool_calls.some(c => c.tool === "instantly_get_campaign_analytics");
+      - type: llm-rubric
+        value: "Reports 500 sent, 4 bounced (0.8%), 496 delivered, 3 replies (~0.6%), 1 positive reply (~0.2%), notes open/link tracking status, and normalizes rates using delivered (496) as the denominator."

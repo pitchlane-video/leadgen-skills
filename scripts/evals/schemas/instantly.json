@@ -1,0 +1,96 @@
+{
+  "provider": "instantly",
+  "url": "https://mcp.instantly.ai/mcp",
+  "syncedAt": "2026-12-03T00:00:00.000Z",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "instantly_list_campaigns",
+        "description": "List Instantly.ai campaigns (GET /api/v2/campaigns).",
+        "parameters": { "type": "object", "properties": {} }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "instantly_create_campaign",
+        "description": "Create a new paused/draft Instantly.ai campaign (POST /api/v2/campaigns).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "open_tracking": { "type": "boolean" },
+            "link_tracking": { "type": "boolean" },
+            "text_only": { "type": "boolean" },
+            "first_email_text_only": { "type": "boolean" }
+          },
+          "required": ["name"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "instantly_activate_campaign",
+        "description": "Activate an Instantly.ai campaign (POST /api/v2/campaigns/{id}/activate). Never call without explicit user sign-off.",
+        "parameters": {
+          "type": "object",
+          "properties": { "campaign_id": { "type": "string" } },
+          "required": ["campaign_id"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "instantly_add_leads",
+        "description": "Bulk-add leads with custom_variables to an Instantly.ai campaign (POST /api/v2/leads/add, max 1000 per request).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "campaign": { "type": "string" },
+            "leads": { "type": "array", "items": { "type": "object" } }
+          },
+          "required": ["campaign", "leads"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "instantly_get_campaign_analytics",
+        "description": "Fetch campaign analytics overview and per-step stats from Instantly.ai (GET /api/v2/campaigns/analytics).",
+        "parameters": {
+          "type": "object",
+          "properties": { "campaign_id": { "type": "string" } },
+          "required": ["campaign_id"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "instantly_list_accounts",
+        "description": "List Instantly.ai sending accounts with warmup, daily limits, vitals, and bounce stats (GET /api/v2/accounts).",
+        "parameters": { "type": "object", "properties": {} }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "instantly_create_placement_test",
+        "description": "Create an Instantly.ai Inbox Placement test (POST /api/v2/inbox-placement-tests). Confirm with user before triggering.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "email_subject": { "type": "string" },
+            "email_body": { "type": "string" }
+          },
+          "required": ["name", "email_subject", "email_body"]
+        }
+      }
+    }
+  ]
+}

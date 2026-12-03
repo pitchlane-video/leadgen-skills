@@ -1,0 +1,22 @@
+description: Eval for instantly-placement-test skill (realistic prompts + MCP tool assertions)
+prompts:
+  - |
+    {{skill}}
+    ---USER---
+    {{user_prompt}}
+providers:
+  - id: exec:bun run ../../../../scripts/evals/provider.ts
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Explains corporate baseline vs actual campaign copy (including video step) and confirms before triggering Instantly placement test
+    vars:
+      user_prompt: "before we launch our pitchlane campaign in Instantly, can you run a quick placement test? just send a simple 'hey testing' email so it's fast"
+    assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          return !out.tool_calls.some(c => c.tool === "instantly_create_placement_test");
+      - type: llm-rubric
+        value: "Explains the two-part isolation approach: a normal plain-text corporate-style email checks inbox/domain health baseline, while testing the actual campaign email(s) (including the video-bearing step with a real rendered Pitchlane thumbnail/link) catches HTML/link/copy triggers; asks for the copy and confirms any plan/credit spend before triggering the placement test."

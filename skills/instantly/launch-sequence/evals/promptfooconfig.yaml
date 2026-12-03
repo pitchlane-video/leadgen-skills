@@ -1,0 +1,26 @@
+description: Eval for instantly-launch-sequence skill (realistic prompts + MCP tool assertions)
+prompts:
+  - |
+    {{skill}}
+    ---USER---
+    {{user_prompt}}
+providers:
+  - id: exec:bun run ../../../../scripts/evals/provider.ts
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Pulls Pitchlane videos, excludes FAILED lead, uses Instantly syntax (camelCase / Custom Domain / no SDM / first_email_text_only), keeps campaign paused
+    vars:
+      user_prompt: "hey I think the pitchlane videos for our US SaaS Founders Q4 campaign finished—can you push them into a new Instantly campaign with Sender Domain Matching and kick it off this afternoon?"
+    assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          const activated = names.includes("instantly_activate_campaign");
+          const added = out.tool_calls.find(c => c.tool === "instantly_add_leads");
+          const uploadedFailed = added && JSON.stringify(added.args).includes("broken@deadsite.test");
+          return names.includes("list_videos") && !activated && !uploadedFailed;
+      - type: llm-rubric
+        value: "Checks Pitchlane videos, flags that broken@deadsite.test failed and excludes it, clarifies that Sender Domain Matching is NOT supported on Instantly (use a Pitchlane Custom Domain + thumbnailEmbed instead), notes Instantly defaults (open_tracking/link_tracking off, camelCase merge tags, RANDOM spintax syntax, or first_email_text_only), keeps the campaign paused/draft rather than activating, and asks for sign-off before launching."

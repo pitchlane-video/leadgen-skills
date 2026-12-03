@@ -93,6 +93,7 @@ Playbooks define the strategy and workflow, and delegate tool-specific execution
 * **Pitchlane (`skills/pitchlane/`):** `pitchlane-launch-campaign`, `pitchlane-time-pages`
 * **GetLeads.io (`skills/getleads/`):** `getleads-source-leads`
 * **Smartlead (`skills/smartlead/`):** `smartlead-launch-sequence`, `smartlead-analytics`, `smartlead-health-check`, `smartlead-placement-test`, `smartlead-sender-domain-matching`
+* **Instantly.ai (`skills/instantly/`):** `instantly-launch-sequence`, `instantly-analytics`, `instantly-health-check`, `instantly-placement-test` *(Note: Sender Domain Matching is Smartlead-only; Instantly uses a Pitchlane Custom Domain + `{{thumbnailEmbed}}`.)*
 
 *(If the user uses another lead source or sequencer not listed above, follow the same `workspace/SCHEMA.md` handoff files and ask whether to use CSV export or an API/MCP.)*
 

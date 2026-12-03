@@ -12,7 +12,7 @@ No terminal setup or config editing required. Open **Claude Code**, **Cursor**, 
 
 > Help me get set up with `github.com/pitchlane-video/leadgen-skills` (install the skills with `npx skills add pitchlane-video/leadgen-skills` or clone the repo and work inside it). Interview me one quick step at a time to gather what you need:
 > 1. Whether I'm running outbound for myself or for agency clients (and my first brand/offer + ICP).
-> 2. Which tools I use for lead sourcing and email sending (e.g. GetLeads.io, Pitchlane, Smartlead) so you can connect their MCPs and walk me through signing in.
+> 2. Which tools I use for lead sourcing and email sending (e.g. GetLeads.io, Pitchlane, Smartlead, Instantly) so you can connect their MCPs and walk me through signing in.
 > 3. Whether I have a GitHub account so you can set up a private copy of this repo for my campaigns with `upstream` pointed here for skill updates.
 > 4. My sending domains and CTA/booking link (no pitch video needed upfront—you'll help me script and record it when we're ready).
 >
@@ -44,6 +44,7 @@ Skills are organized by provider under [`skills/`](skills/) and ship with inline
 | [playbooks](skills/playbooks/) | Official | PLAYBOOK, SCRIPT | 11 | 11/11 |
 | [pitchlane](skills/pitchlane/) | Official | MCP | 2 | 2/2 |
 | [getleads](skills/getleads/) | Community Baseline | MCP | 1 | 1/1 |
+| [instantly](skills/instantly/) | Community Baseline | MCP | 4 | 4/4 |
 | [smartlead](skills/smartlead/) | Community Baseline | MCP | 5 | 5/5 |
 
 ### All Skills
@@ -64,6 +65,10 @@ Skills are organized by provider under [`skills/`](skills/) and ship with inline
 | [`pitchlane-launch-campaign`](skills/pitchlane/launch-campaign/SKILL.md) | pitchlane | Official | Yes (2 tests) | Create and launch a Pitchlane campaign via the Pitchlane MCP (https://mcp.pitchlane.com/mcp)—either as a draft with p... |
 | [`pitchlane-time-pages`](skills/pitchlane/time-pages/SKILL.md) | pitchlane | Official | Yes (1 test) | Align Pitchlane background page transitions to exact spoken cues in a pitch video using word-level timestamps from ge... |
 | [`getleads-source-leads`](skills/getleads/source-leads/SKILL.md) | getleads | Community | Yes (2 tests) | Source, filter, count, iteratively refine, and export verified B2B ICP leads using the GetLeads.io MCP server (https:... |
+| [`instantly-analytics`](skills/instantly/analytics/SKILL.md) | instantly | Community | Yes (1 test) | Pull campaign, per-step, daily, bounce, reply, tracking, and sample Unibox sent-message data from Instantly.ai via th... |
+| [`instantly-health-check`](skills/instantly/health-check/SKILL.md) | instantly | Community | Yes (1 test) | Inspect Instantly.ai sending account warmup status, vitals, daily send limits, individual bounce reasons, and connect... |
+| [`instantly-launch-sequence`](skills/instantly/launch-sequence/SKILL.md) | instantly | Community | Yes (1 test) | Push rendered Pitchlane videos and custom-domain thumbnails into a paused Instantly.ai campaign via the Instantly MCP... |
+| [`instantly-placement-test`](skills/instantly/placement-test/SKILL.md) | instantly | Community | Yes (1 test) | Run and interpret an Instantly.ai Inbox Placement test via the Instantly MCP (https://mcp.instantly.ai/mcp) or API v2... |
 | [`smartlead-analytics`](skills/smartlead/analytics/SKILL.md) | smartlead | Community | Yes (1 test) | Pull campaign, sequence-step, A/B variant, bounce, reply, tracking, and sample sent-message data from Smartlead via t... |
 | [`smartlead-health-check`](skills/smartlead/health-check/SKILL.md) | smartlead | Community | Yes (1 test) | Inspect Smartlead sending mailbox warmup status, daily send limits, individual bounce reasons, and disconnect errors ... |
 | [`smartlead-launch-sequence`](skills/smartlead/launch-sequence/SKILL.md) | smartlead | Community | Yes (1 test) | Push rendered Pitchlane videos and thumbnails into a paused Smartlead campaign via the Smartlead MCP (https://mcp.sma... |

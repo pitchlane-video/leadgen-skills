@@ -184,6 +184,49 @@ export function executeMockTool(name: string, args: Record<string, unknown>): un
         case "smartlead_run_placement_test":
             return { test_id: "sd_test_1", gmail_primary_pct: 91, outlook_primary_pct: 28, outlook_spam_pct: 72 }
 
+        // --- Instantly.ai ---
+        case "instantly_list_campaigns":
+            return {
+                items: [{ id: "inst_cmp_101", name: "US SaaS Founders Q4", status: 1, open_tracking: false, link_tracking: false, first_email_text_only: true }],
+            }
+        case "instantly_create_campaign":
+            return {
+                id: "inst_cmp_new",
+                name: args.name,
+                status: 0,
+                open_tracking: args.open_tracking ?? false,
+                link_tracking: args.link_tracking ?? false,
+                first_email_text_only: args.first_email_text_only ?? true,
+            }
+        case "instantly_activate_campaign":
+            return { id: args.campaign_id, status: 1 }
+        case "instantly_add_leads":
+            return {
+                uploaded: Array.isArray(args.leads) ? args.leads.length : 0,
+                skipped: 0,
+            }
+        case "instantly_get_campaign_analytics":
+            return {
+                campaign_id: args.campaign_id ?? "inst_cmp_101",
+                emails_sent_count: 500,
+                bounced_count: 4,
+                open_count: 0,
+                open_tracking: false,
+                link_tracking: false,
+                reply_count: 3,
+                positive_reply_count: 1,
+                unsubscribed_count: 2,
+            }
+        case "instantly_list_accounts":
+            return {
+                items: [
+                    { email: "alex@tryacme.com", domain: "tryacme.com", status: 1, warmup_days: 28, warmup_score: 99, daily_limit: 30, bounce_rate: 0.6 },
+                    { email: "sam@getacme.com", domain: "getacme.com", status: 1, warmup_days: 4, warmup_score: 87, daily_limit: 75, bounce_rate: 4.4 },
+                ],
+            }
+        case "instantly_create_placement_test":
+            return { id: "inst_pt_1", name: args.name, status: "running" }
+
         default:
             return { ok: true, mocked: true, tool: name, args }
     }

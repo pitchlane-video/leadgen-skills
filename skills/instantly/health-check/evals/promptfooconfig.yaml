@@ -1,0 +1,22 @@
+description: Eval for instantly-health-check skill (realistic prompts + MCP tool assertions)
+prompts:
+  - |
+    {{skill}}
+    ---USER---
+    {{user_prompt}}
+providers:
+  - id: exec:bun run ../../../../scripts/evals/provider.ts
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Lists Instantly sending accounts via MCP, flags under-warmed high-bounce account, and recommends inspecting individual bounce codes
+    vars:
+      user_prompt: "are my Instantly sending accounts healthy enough to scale up sends next week?"
+    assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          return out.tool_calls.some(c => c.tool === "instantly_list_accounts");
+      - type: llm-rubric
+        value: "Passes alex@tryacme.com (healthy warmup, 30/day, 0.6% bounce), flags sam@getacme.com (under-warmed, low score, high daily limit 75/day, 4.4% bounce > 3%), recommends inspecting individual bounce reasons / SMTP codes for sam@getacme.com, and does not pause or modify any account without explicit user confirmation."
