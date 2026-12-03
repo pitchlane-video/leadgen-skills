@@ -9,7 +9,7 @@ metadata:
 
 # Review Pitchlane Videos
 
-Use `videoFileUrl` from `get_video` or `list_videos` to inspect the MP4. Share `videoUrl` with the user when they need to watch it. Leave the viewer page and tracked thumbnails unopened during agent QA because those requests can count as prospect activity and fire webhooks.
+Use `videoFileUrl` from `get_video` or `list_videos` to inspect the MP4. Keep the `renderVersion` from that same read to identify the footage you inspected. Share `videoUrl` with the user when they need to watch it. Leave the viewer page and tracked thumbnails unopened during agent QA because those requests can count as prospect activity and fire webhooks.
 
 ## Choose what to review
 
@@ -43,12 +43,13 @@ A wrong URL in the lead data belongs in list cleanup. If you independently verif
 ## File the report
 
 1. Use `list_video_issue_reports` with the video's `id` as `video_id`. Skip a problem already pending or confirmed. If the same defect affects several videos of one site, file on a representative example.
-2. Call `report_video_issue` once per distinct problem. Include 1–20 observations with the clearest evidence. A `frame` takes a timestamp in seconds and an optional region measured from the top-left corner, as fractions of frame width and height. A `page` takes the URL you verified and an optional CSS selector.
+2. Call `report_video_issue` once per distinct problem. Pass the inspected MP4’s `renderVersion` as `render_version` and include 1–20 observations with the clearest evidence. A `frame` takes a timestamp in seconds and an optional region measured from the top-left corner, as fractions of frame width and height. A `page` takes the URL you verified and an optional CSS selector.
 
 ```json
 {
   "video_id": "DHFG2C09n_3qrsSymZjjm",
   "issue_type": "POPUP",
+  "render_version": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "comment": "A consent banner covers the pricing table from 1 to 14 seconds.",
   "observations": [
     {
@@ -65,11 +66,11 @@ A wrong URL in the lead data belongs in list cleanup. If you independently verif
 }
 ```
 
-3. A video holds **3 reports**. Each organisation can file **100 per hour** across its agents and integrations. On `issue_report_limit_reached` (409), move on from that video. On `issue_report_rate_limited` (429), respect `Retry-After` and tell the user about anything you could not file.
+3. A video holds **3 reports**. Each organisation can file **100 per hour** across its agents and integrations. On `issue_report_limit_reached` (409), move on from that video. On `issue_report_rate_limited` (429), respect `Retry-After` and tell the user about anything you could not file. On `video_render_changed` (409), inspect the current MP4 before trying again.
 4. If the MCP reporting tools are unavailable, you can use the authenticated [Pitchlane public API](https://docs.pitchlane.com) if you have access. Use `GET` or `POST https://api.pitchlane.com/api/public/v1/videos/{videoId}/issue-reports` with camelCase request fields. If neither is available, give the user the video ID, timestamp, and symptom so they can report it in the dashboard.
 
 ## Summarize the review
 
-Tell the user how many videos you inspected, what you found, and the report IDs. The report starts in `pending_review`. A confirmed review may refund credits. Filing itself leaves credits unchanged. Use `list_video_issue_reports` to check the status and `creditsRefunded`.
+Tell the user how many videos you inspected, what you found, and the report IDs. The report starts in `pending_review`. Use `list_video_issue_reports` to check its status and share any plain-text `response` from Recording QA.
 
 Flag affected videos for the user before adding them to a sequencer. Follow the existing approval rules for rerenders that spend credits and for starting any send.

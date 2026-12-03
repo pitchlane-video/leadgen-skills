@@ -148,7 +148,7 @@
       "type": "function",
       "function": {
         "name": "list_video_issue_reports",
-        "description": "List the problems reported with one rendered Pitchlane video through report_video_issue, oldest first, with each one's status: `pending_review`, `confirmed` (`creditsRefunded` says whether credits were refunded) or `dismissed`. Use it before reporting, to avoid filing a problem twice.",
+        "description": "List the problems reported with one rendered Pitchlane video through report_video_issue, oldest first, with each one's status: `pending_review`, `confirmed` or `dismissed`, with any plain-text `response` from QA. Use it before reporting, to avoid filing a problem twice.",
         "parameters": {
           "type": "object",
           "properties": { "video_id": { "type": "string" } },
@@ -177,6 +177,7 @@
           "type": "object",
           "properties": {
             "video_id": { "type": "string", "description": "The video's `id`, not `shortId`." },
+            "render_version": { "type": "string", "description": "The renderVersion returned with the exact MP4 you inspected." },
             "issue_type": {
               "type": "string",
               "enum": ["POPUP", "NOT_LOADING", "VIDEO_LAG", "LOCALIZATION", "SCROLLING_BUGGY", "NO_SCROLLING", "OTHER"]
@@ -209,7 +210,7 @@
               }
             }
           },
-          "required": ["video_id", "issue_type", "comment", "observations"]
+          "required": ["video_id", "issue_type", "render_version", "comment", "observations"]
         }
       }
     },
