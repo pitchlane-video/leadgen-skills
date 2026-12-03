@@ -1,0 +1,12 @@
+{
+  "name": "leadgen-skills",
+  "version": "1.0.0",
+  "description": "Open-source outbound playbooks and provider skills (Pitchlane, GetLeads.io, Smartlead) for running personalized video cold-outreach campaigns with built-in approval gates.",
+  "author": {
+    "name": "Pitchlane",
+    "email": "support@pitchlane.com"
+  },
+  "homepage": "https://skills.pitchlane.com",
+  "repository": "https://github.com/pitchlane-video/leadgen-skills",
+  "license": "MIT"
+}
