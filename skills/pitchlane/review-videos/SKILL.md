@@ -67,7 +67,7 @@ A wrong URL in the lead data belongs in list cleanup. If you independently verif
 ```
 
 3. A video holds **3 reports**. Each organisation can file **100 per hour** across its agents and integrations. On `issue_report_limit_reached` (409), move on from that video. On `issue_report_rate_limited` (429), respect `Retry-After` and tell the user about anything you could not file. On `video_render_changed` (409), inspect the current MP4 before trying again.
-4. If the MCP reporting tools are unavailable, you can use the authenticated [Pitchlane public API](https://docs.pitchlane.com) if you have access. Use `GET` or `POST https://api.pitchlane.com/api/public/v1/videos/{videoId}/issue-reports` with camelCase request fields. If neither is available, give the user the video ID, timestamp, and symptom so they can report it in the dashboard.
+4. If the MCP reporting tools are unavailable, you can use the authenticated [Pitchlane public API](https://docs.pitchlane.com) if you have access. Add `includeRenderVersion=true` to the query when reading the video to get its MP4 and version together. Use `GET` or `POST https://api.pitchlane.com/api/public/v1/videos/{videoId}/issue-reports` with camelCase request fields. If neither is available, give the user the video ID, timestamp, and symptom so they can report it in the dashboard.
 
 ## Summarize the review
 
