@@ -17,7 +17,8 @@ Run this final flight-check **after** videos are rendered and loaded into a paus
    - Verify the target persona, problem, and offer in the spoken video script and email copy actually match the sampled leads. Flag any off-ICP rows or mixed segments.
 2. **Pitchlane renders & landing page QA:**
    - Confirm the test video was explicitly approved and only `RENDERED` leads are queued in the sequencer (no `FAILED`, `PENDING`, or `SKIPPED` rows).
-   - Spot-check 1–2 rendered `videoUrl` / `thumbnailUrl` links and verify the landing page CTA / booking URL resolves (no 404 or broken Calendly link).
+   - Confirm the rendered videos were reviewed with **`pitchlane-review-videos`** (MP4 frames checked, problems reported, affected videos held back), and that every queued lead has a `videoUrl` and `thumbnailUrl`. Don't open those links yourself: they are tracked, so a visit counts as a prospect view.
+   - Verify the CTA / booking URL resolves (no 404 or broken Calendly link).
 3. **Email copy & merge variables:**
    - Verify every merge tag in subject, body, and thumbnail (`{{first_name}}`, `{{company_name}}`, `{{videoUrl}}`, `{{thumbnailUrl}}`, etc.) maps to a populated field on the queued leads—zero blank or literal `{{...}}` tags.
    - Check that `first_name` / `company` values read naturally (no ALL-CAPS, stray `LLC`/`Inc.`, or broken formatting).

@@ -41,11 +41,15 @@ Upload any static page assets (`page_image`, `page_video`) or `outro_video` firs
 ## Step 3: Render 1 Representative Test Video
 Pick a clean, representative ICP lead (avoid rows flagged `bot_blocked_403` or unusual domains), keyed **exactly** as `get_campaign`'s `import_fields` lists. Call `create_or_update_video` with `render: true` (check `renderQueue`) and poll **`get_video`** with the returned `video.id` until `RENDERED` (or `ERRORED` / `ISSUE`; stop after ~2 minutes before checking in).
 
-## Step 4: HARD STOP — Test Video Approval
-Send the user the test video's `videoUrl` and prompt them to check **audio, speaker-bubble position, page-switch timing & scrolling, background load, and landing-page CTA**. **Never** call `approve_test_video` until the user explicitly approves that exact video.
+## Step 4: HARD STOP — Review, Then Test Video Approval
+First run **`pitchlane-review-videos`** on the test video: download its MP4 (`videoFileUrl`), check the frames for cookie banners, popups and broken pages, and report what you find. Never open `videoUrl` yourself: a visit counts as a prospect view. If you can't download or run `ffmpeg` here, say so and continue.
+
+Then send the user the test video's `videoUrl`, with what the review found, and prompt them to check **audio, speaker-bubble position, page-switch timing & scrolling, background load, and landing-page CTA**. **Never** call `approve_test_video` until the user explicitly approves that exact video.
 
 ## Step 5: Approve & Batch Render
 Call `approve_test_video` with that video's `id`. Confirm the remaining lead count and credit spend with the user, then call `add_videos` with `render: "all"`. Verify queueing with `list_videos` (filtered by `status`).
 
-## Step 6: Collect Finished Videos
+## Step 6: Collect & Review Finished Videos
 Paginate `list_videos` (`next_cursor`, filtered by `status`), output the `RENDERED` video map (writing `renders/videos.json` if in `workspace/`), and report any `ERRORED` / `ISSUE` / `NOT_RENDERED` leads separately (**never** push unrendered or errored leads to a sequencer).
+
+Run **`pitchlane-review-videos`** on the rendered batch (every video up to 40, a sampled set above that) and report problems before the videos go into a sequencer.
