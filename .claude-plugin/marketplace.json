@@ -23,6 +23,7 @@
         "./skills/playbooks/video-campaign",
         "./skills/playbooks/video-script",
         "./skills/pitchlane/launch-campaign",
+        "./skills/pitchlane/review-videos",
         "./skills/pitchlane/time-pages",
         "./skills/getleads/source-leads",
         "./skills/smartlead/analytics",

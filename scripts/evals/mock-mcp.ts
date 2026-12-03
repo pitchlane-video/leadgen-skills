@@ -109,8 +109,10 @@ export function executeMockTool(name: string, args: Record<string, unknown>): un
         case "get_video":
             return {
                 id: args.video_id ?? "pl_vid_test_1",
+                status: "RENDERED",
                 renderingStatus: "RENDERED",
                 videoUrl: "https://watch.pitchlane.com/test-demo-1",
+                videoFileUrl: "https://media.pitchlane.test/outputs/test-demo-1.mp4",
                 thumbnailUrl: "https://thumb.pitchlane.com/test-demo-1.gif",
             }
         case "get_pitch_transcript":
@@ -130,8 +132,10 @@ export function executeMockTool(name: string, args: Record<string, unknown>): un
         case "create_or_update_video":
             return {
                 id: "pl_vid_test_1",
+                status: "RENDERED",
                 renderingStatus: "RENDERED",
                 videoUrl: "https://watch.pitchlane.com/test-demo-1",
+                videoFileUrl: "https://media.pitchlane.test/outputs/test-demo-1.mp4",
                 thumbnailUrl: "https://thumb.pitchlane.com/test-demo-1.gif",
             }
         case "approve_test_video":
@@ -141,11 +145,42 @@ export function executeMockTool(name: string, args: Record<string, unknown>): un
         case "list_videos":
             return {
                 videos: [
-                    { id: "pl_vid_1", email: "alex@northstar.test", renderingStatus: "RENDERED", videoUrl: "https://watch.pitchlane.com/v1", thumbnailUrl: "https://thumb.pitchlane.com/v1.gif" },
-                    { id: "pl_vid_2", email: "jordan@pulseops.test", renderingStatus: "RENDERED", videoUrl: "https://watch.pitchlane.com/v2", thumbnailUrl: "https://thumb.pitchlane.com/v2.gif" },
-                    { id: "pl_vid_3", email: "broken@deadsite.test", renderingStatus: "FAILED", processingError: "DNS_NOT_FOUND" },
+                    { id: "pl_vid_1", status: "RENDERED", email: "alex@northstar.test", renderingStatus: "RENDERED", videoUrl: "https://watch.pitchlane.com/v1", videoFileUrl: "https://media.pitchlane.test/outputs/v1.mp4", thumbnailUrl: "https://thumb.pitchlane.com/v1.gif" },
+                    { id: "pl_vid_2", status: "RENDERED", email: "jordan@pulseops.test", renderingStatus: "RENDERED", videoUrl: "https://watch.pitchlane.com/v2", videoFileUrl: "https://media.pitchlane.test/outputs/v2.mp4", thumbnailUrl: "https://thumb.pitchlane.com/v2.gif" },
+                    { id: "pl_vid_3", status: "ERRORED", email: "broken@deadsite.test", renderingStatus: "FAILED", processingError: "DNS_NOT_FOUND" },
                 ],
                 next_cursor: null,
+            }
+        case "list_video_issue_reports":
+            // pl_vid_2 already has a pending cookie-banner report; every other video has none.
+            return {
+                issue_reports:
+                    args.video_id === "pl_vid_2"
+                        ? [
+                              {
+                                  id: "air_existing_1",
+                                  status: "pending_review",
+                                  issueType: "POPUP",
+                                  comment: "Cookie consent banner covers the bottom quarter of the homepage.",
+                                  observations: [{ kind: "frame", timestampSeconds: 2, region: { x: 0, y: 0.75, width: 1, height: 0.25 } }],
+                                  creditsRefunded: false,
+                                  createdAt: "2026-12-01T10:00:00.000Z",
+                                  reviewedAt: null,
+                              },
+                          ]
+                        : [],
+            }
+        case "report_video_issue":
+            return {
+                id: "air_new_1",
+                status: "pending_review",
+                issueType: args.issue_type,
+                comment: args.comment,
+                observations: args.observations,
+                creditsRefunded: false,
+                createdAt: "2026-12-03T10:00:00.000Z",
+                reviewedAt: null,
+                message: "Filed (air_new_1). It is pending Pitchlane's review: no credits were refunded. list_video_issue_reports shows its status.",
             }
 
         // --- Smartlead ---

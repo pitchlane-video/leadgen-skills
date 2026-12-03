@@ -90,7 +90,7 @@ Playbooks define the strategy and workflow, and delegate tool-specific execution
 * **`deliverability-audit`** — Check sending domains & inboxes (MX, SPF, DKIM, DMARC, spam lists via `scripts/check-dns.ts`, and SMTP bounce codes) and optionally hand off to a provider placement test.
 
 ### Provider Skills (`skills/<provider>/`)
-* **Pitchlane (`skills/pitchlane/`):** `pitchlane-launch-campaign`, `pitchlane-time-pages`
+* **Pitchlane (`skills/pitchlane/`):** `pitchlane-launch-campaign`, `pitchlane-time-pages`, `pitchlane-review-videos` (check rendered MP4s for popups and broken pages and report them; never open a video's `videoUrl` yourself, as it counts as a prospect view)
 * **GetLeads.io (`skills/getleads/`):** `getleads-source-leads`
 * **Smartlead (`skills/smartlead/`):** `smartlead-launch-sequence`, `smartlead-analytics`, `smartlead-health-check`, `smartlead-placement-test`, `smartlead-sender-domain-matching`
 

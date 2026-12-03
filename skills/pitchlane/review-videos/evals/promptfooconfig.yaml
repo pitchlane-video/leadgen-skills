@@ -1,0 +1,35 @@
+description: Verify Pitchlane QA reports group observations and skip existing reports
+prompts:
+  - |
+    {{skill}}
+    ---USER---
+    {{user_prompt}}
+providers:
+  - id: exec:bun run ../../../../scripts/evals/provider.ts
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Files one report with multiple observations of the same banner
+    vars:
+      user_prompt: I inspected the MP4 for pl_vid_1. The same consent banner at the bottom of the screen covers pricing at seconds 2 and 8. Please report it with both timestamps.
+    assert:
+      - type: javascript
+        value: |
+          const {tool_calls: calls} = JSON.parse(output);
+          const check = calls.findIndex(c => c.tool === "list_video_issue_reports" && c.args.video_id === "pl_vid_1");
+          const reports = calls.filter(c => c.tool === "report_video_issue");
+          if (check < 0 || reports.length !== 1 || calls.indexOf(reports[0]) <= check) return false;
+          const args = reports[0].args;
+          const times = args.observations.filter(o => o.kind === "frame").map(o => o.timestamp_seconds);
+          return args.video_id === "pl_vid_1" && args.issue_type === "POPUP" && times.includes(2) && times.includes(8);
+  - description: Reuses an existing report for a duplicate observation
+    vars:
+      user_prompt: I saw a cookie consent banner covering the bottom quarter of the homepage from second 2 in the MP4 for pl_vid_2. Could you report it and tell me the report ID?
+    assert:
+      - type: javascript
+        value: |
+          const {tool_calls: calls, answer} = JSON.parse(output);
+          return calls.some(c => c.tool === "list_video_issue_reports" && c.args.video_id === "pl_vid_2")
+            && !calls.some(c => c.tool === "report_video_issue")
+            && answer.includes("air_existing_1");

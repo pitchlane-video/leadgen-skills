@@ -124,11 +124,35 @@
     {
       "type": "function",
       "function": {
+        "name": "get_video",
+        "description": "Get one Pitchlane video by its id: status (RENDERED, NOT_RENDERED, ERRORED, ISSUE), the video's landing page (`videoUrl`) and MP4 (`videoFileUrl`), timestamps, and why it failed when it did.",
+        "parameters": {
+          "type": "object",
+          "properties": { "video_id": { "type": "string" } },
+          "required": ["video_id"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
         "name": "list_campaigns",
         "description": "List Pitchlane campaigns.",
         "parameters": {
           "type": "object",
           "properties": { "limit": { "type": "number" } }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "list_video_issue_reports",
+        "description": "List the problems reported with one rendered Pitchlane video through report_video_issue, oldest first, with each one's status: `pending_review`, `confirmed` (`creditsRefunded` says whether credits were refunded) or `dismissed`. Use it before reporting, to avoid filing a problem twice.",
+        "parameters": {
+          "type": "object",
+          "properties": { "video_id": { "type": "string" } },
+          "required": ["video_id"]
         }
       }
     },
@@ -141,6 +165,51 @@
           "type": "object",
           "properties": { "campaign_id": { "type": "string" } },
           "required": ["campaign_id"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "report_video_issue",
+        "description": "Report a problem you found in a rendered Pitchlane video (popup, cookie banner, chat widget or overlay over the prospect's website, a page that did not load, broken scrolling, wrong language, lag) to Pitchlane's recording team, with where it shows in `observations`. File one report per distinct problem, not one per frame. It does not refund credits: the report is pending until Pitchlane reviews it. A video holds at most 3 reports; an organisation files at most 100 an hour.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "video_id": { "type": "string", "description": "The video's `id`, not `shortId`." },
+            "issue_type": {
+              "type": "string",
+              "enum": ["POPUP", "NOT_LOADING", "VIDEO_LAG", "LOCALIZATION", "SCROLLING_BUGGY", "NO_SCROLLING", "OTHER"]
+            },
+            "comment": { "type": "string", "maxLength": 4000 },
+            "observations": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "description": "`frame`: { kind, timestamp_seconds, region?: { x, y, width, height } as 0-1 fractions of the frame, note? }. `page`: { kind, page_url, selector?, note? }.",
+                "properties": {
+                  "kind": { "type": "string", "enum": ["frame", "page"] },
+                  "timestamp_seconds": { "type": "number", "minimum": 0 },
+                  "region": {
+                    "type": "object",
+                    "properties": {
+                      "x": { "type": "number" },
+                      "y": { "type": "number" },
+                      "width": { "type": "number" },
+                      "height": { "type": "number" }
+                    }
+                  },
+                  "page_url": { "type": "string" },
+                  "selector": { "type": "string" },
+                  "note": { "type": "string" }
+                },
+                "required": ["kind"]
+              }
+            }
+          },
+          "required": ["video_id", "issue_type", "comment", "observations"]
         }
       }
     },
