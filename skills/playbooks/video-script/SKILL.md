@@ -1,6 +1,6 @@
 ---
 name: video-script
-description: Interactively design a Pitchlane page plan (Page 1 always dynamic) and write one or more spoken video pitch scripts (ideally <= 90s, max 2m) in stages: ICP & list check -> dynamic/static pages & outro -> 2-3 script variations per section -> recording guide. Supports segment-specific scripts and bold A/B test variants.
+description: "Interactively design a Pitchlane page plan (Page 1 always dynamic) and write one or more spoken video pitch scripts (ideally <= 90s, max 2m) in stages: ICP & list check -> dynamic/static pages & outro -> 2-3 script variations per section -> recording guide. Supports segment-specific scripts and bold A/B test variants."
 metadata:
   provider: playbooks
   status: official

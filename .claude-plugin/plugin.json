@@ -8,5 +8,7 @@
   },
   "homepage": "https://skills.pitchlane.com",
   "repository": "https://github.com/pitchlane-video/leadgen-skills",
-  "license": "MIT"
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://app.pitchlane.com/privacy"
 }
