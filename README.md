@@ -42,7 +42,7 @@ Skills are organized by provider under [`skills/`](skills/) and ship with inline
 | Provider | Support Level | Interface | Skills | Evals Coverage |
 |---|---|---|---|---|
 | [playbooks](skills/playbooks/) | Official | PLAYBOOK, SCRIPT | 11 | 11/11 |
-| [pitchlane](skills/pitchlane/) | Official | MCP | 2 | 2/2 |
+| [pitchlane](skills/pitchlane/) | Official | MCP | 3 | 3/3 |
 | [getleads](skills/getleads/) | Community Baseline | MCP | 1 | 1/1 |
 | [smartlead](skills/smartlead/) | Community Baseline | MCP | 5 | 5/5 |
 
@@ -61,6 +61,7 @@ Skills are organized by provider under [`skills/`](skills/) and ship with inline
 | [`spintax`](skills/playbooks/spintax/SKILL.md) | playbooks | Official | Yes (1 test) | Add semantic spintax variations to locked cold email copy for higher-volume outreach, using sequencer-specific syntax... |
 | [`video-campaign`](skills/playbooks/video-campaign/SKILL.md) | playbooks | Official | Yes (2 tests) | Run an end-to-end personalized video outbound campaign from ICP and lead sourcing through list cleaning, Pitchlane re... |
 | [`video-script`](skills/playbooks/video-script/SKILL.md) | playbooks | Official | Yes (1 test) | Interactively design a Pitchlane page plan (Page 1 always dynamic) and write one or more spoken video pitch scripts (... |
+| [`pitchlane-create-landing-page`](skills/pitchlane/create-landing-page/SKILL.md) | pitchlane | Official | Yes (2 tests) | Create, iterate, preview, and assign a custom Pitchlane video landing page template via the Pitchlane MCP (https://mc... |
 | [`pitchlane-launch-campaign`](skills/pitchlane/launch-campaign/SKILL.md) | pitchlane | Official | Yes (2 tests) | Create and launch a Pitchlane campaign via the Pitchlane MCP (https://mcp.pitchlane.com/mcp)—either as a draft with p... |
 | [`pitchlane-time-pages`](skills/pitchlane/time-pages/SKILL.md) | pitchlane | Official | Yes (1 test) | Align Pitchlane background page transitions to exact spoken cues in a pitch video using word-level timestamps from ge... |
 | [`getleads-source-leads`](skills/getleads/source-leads/SKILL.md) | getleads | Community | Yes (2 tests) | Source, filter, count, iteratively refine, and export verified B2B ICP leads using the GetLeads.io MCP server (https:... |

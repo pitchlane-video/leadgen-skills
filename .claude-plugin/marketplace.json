@@ -22,6 +22,7 @@
         "./skills/playbooks/spintax",
         "./skills/playbooks/video-campaign",
         "./skills/playbooks/video-script",
+        "./skills/pitchlane/create-landing-page",
         "./skills/pitchlane/launch-campaign",
         "./skills/pitchlane/time-pages",
         "./skills/getleads/source-leads",
