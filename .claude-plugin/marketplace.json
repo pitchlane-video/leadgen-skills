@@ -1,5 +1,5 @@
 {
-  "name": "leadgen-skills",
+  "name": "pitchlane-leadgen-skills",
   "owner": {
     "name": "Pitchlane",
     "url": "https://pitchlane.com"
@@ -7,7 +7,7 @@
   "description": "Agent skills for running AI-driven lead generation and personalized video outreach campaigns (GetLeads, Pitchlane, Smartlead, and more).",
   "plugins": [
     {
-      "name": "leadgen-skills",
+      "name": "pitchlane-leadgen-skills",
       "description": "End-to-end outbound skills for GetLeads, Pitchlane, Smartlead, and tool-agnostic cold outreach playbooks.",
       "source": "./",
       "skills": [
