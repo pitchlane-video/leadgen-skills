@@ -1,8 +1,8 @@
 # Leadgen Skills
 
-Turn your AI assistant (Claude, Claude Code, Codex, Cursor) into an outbound campaign operator.
+Turn your AI assistant (Claude, Claude Code, Codex, Cursor) into an outbound campaign operator with 24 open-source skills: 11 tool-agnostic playbooks plus 3 Pitchlane, 1 GetLeads, 4 Instantly and 5 Smartlead skills.
 
-Instead of stitching together CSV exports, video renders, and email sequencers by hand, connect your tools once and let your agent run the full loop—from finding verified leads, to recording personalized videos over each prospect's website, to launching and monitoring cold email sequences.
+Instead of stitching together CSV exports, video renders, and email sequencers by hand, connect your tools once and let your agent run the full loop: finding verified leads, recording personalized videos over each prospect's website, and launching and monitoring cold email sequences.
 
 ---
 
@@ -14,7 +14,7 @@ No terminal setup or config editing required. Open **Claude Code**, **Cursor**, 
 > 1. Whether I'm running outbound for myself or for agency clients (and my first brand/offer + ICP).
 > 2. Which tools I use for lead sourcing and email sending (e.g. GetLeads.io, Pitchlane, Smartlead, Instantly) so you can connect their MCPs and walk me through signing in.
 > 3. Whether I have a GitHub account so you can set up a private copy of this repo for my campaigns with `upstream` pointed here for skill updates.
-> 4. My sending domains and CTA/booking link (no pitch video needed upfront—you'll help me script and record it when we're ready).
+> 4. My sending domains and CTA/booking link (no pitch video needed upfront; you'll help me script and record it when we're ready).
 >
 > Once you have my answers, scaffold my first `workspace/` folder and guide me through launching my first personalized video campaign.
 
@@ -24,9 +24,9 @@ Your agent will interview you, wire up your private workspace and tools, and wal
 
 ## What This Turns Your AI Into
 
-* **Start with just an ICP & offer → get a live campaign:** Your agent sources and verifies leads in **GetLeads.io**, strips dead or broken websites before you spend credits, drafts your 30–50s pitch script and guides you to record it, creates a **Pitchlane** campaign timed to your spoken words, renders **1 test video** for your approval, and pushes the finished videos straight into **Smartlead**.
-* **Built-in guardrails:** Your agent will never approve a test video without your explicit yes, never burn render or export credits on a full list without confirming the count first, and never send a cold sequence until you sign off on the copy.
-* **Agency-ready workspace:** Organized around `workspace/<client>/offers/<offer>/campaigns/<campaign>/` with standardized YAML/JSON/CSV files so you can run dozens of clients and offers cleanly—and pull upstream skill improvements anytime.
+* **Start with just an ICP & offer → get a live campaign:** Your agent sources and verifies leads in **GetLeads.io**, strips dead or broken websites before you spend credits, drafts your 30–50s pitch script and guides you to record it, creates a **Pitchlane** campaign timed to your spoken words, renders **1 test video** for your approval, and pushes the finished videos straight into **Smartlead** or **Instantly**.
+* **Approvals:** Pitchlane checks applicable test-video approval state before batch rendering. The skills instruct your agent to ask before paid lead exports, batch renders and sending; these are playbook instructions, not limits Pitchlane enforces.
+* **Agency-ready workspace:** Organized around `workspace/<client>/offers/<offer>/campaigns/<campaign>/` with standardized YAML/JSON/CSV files so you can run dozens of clients and offers cleanly, and pull upstream skill improvements anytime.
 
 ---
 
@@ -94,7 +94,7 @@ Skills are organized by provider under [`skills/`](skills/) and ship with inline
 
 We want this repo to be a **shared, vendor-maintained hub** for agent-run outbound.
 
-If your tool has a baseline skill here (or you want to add yours—Instantly, EmailBison, Clay, Apollo, Lemlist, etc.):
+If your tool has a baseline skill here (or you want to add yours: EmailBison, Clay, Apollo, Lemlist, etc.):
 1. Open a PR adding or improving your folder under `skills/<your-tool>/` (using your MCP server, or a lightweight CLI in `scripts/` if you don't have an MCP yet).
 2. We'll add your team to [`.github/CODEOWNERS`](.github/CODEOWNERS) so you own updates and reviews for your skills.
 3. Official vendor-maintained skills are marked `status: official` here and on `skills.pitchlane.com`.
@@ -106,6 +106,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the 5-minute guide.
 <details>
 <summary>Manual / Developer Setup</summary>
 
+### Install as a Claude Code Plugin
+```
+/plugin install pitchlane-leadgen-skills --marketplace pitchlane-video/leadgen-skills
+```
+
 ### Install Skills Only (via `skills` CLI)
 ```bash
 npx skills add pitchlane-video/leadgen-skills
@@ -116,6 +121,7 @@ npx skills add pitchlane-video/leadgen-skills
 claude mcp add --transport http pitchlane https://mcp.pitchlane.com/mcp
 claude mcp add --transport http getleads https://app.getleads.io/api/mcp
 claude mcp add --transport http smartlead https://mcp.smartlead.ai/mcp
+claude mcp add --transport http instantly https://mcp.instantly.ai/mcp
 ```
 
 ### Pull Upstream Skill Updates (from your private workspace)

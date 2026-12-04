@@ -4,11 +4,11 @@
     "name": "Pitchlane",
     "url": "https://pitchlane.com"
   },
-  "description": "Agent skills for running AI-driven lead generation and personalized video outreach campaigns (GetLeads, Pitchlane, Smartlead, and more).",
+  "description": "Agent skills for running AI-driven lead generation and personalized video outreach campaigns (Pitchlane, GetLeads, Instantly, Smartlead, and more).",
   "plugins": [
     {
       "name": "pitchlane-leadgen-skills",
-      "description": "End-to-end outbound skills for GetLeads, Pitchlane, Smartlead, and tool-agnostic cold outreach playbooks.",
+      "description": "24 outbound skills: 11 tool-agnostic cold outreach playbooks plus Pitchlane (3), GetLeads (1), Instantly (4) and Smartlead (5) skills. Pitchlane checks applicable test-video approval state before batch rendering. The skills instruct your agent to ask before paid lead exports, batch renders and sending; these are playbook instructions, not limits Pitchlane enforces.",
       "source": "./",
       "skills": [
         "./skills/playbooks/analytics",
