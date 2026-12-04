@@ -3,10 +3,11 @@
  * Auto-generates:
  * 1. The Skills & Providers catalog tables in README.md (between SKILLS_TABLE markers)
  * 2. The `plugins[0].skills` list in .claude-plugin/marketplace.json
+ * 3. The `skills` list in .cursor-plugin/plugin.json
  *
  * Usage:
- *   bun run sync          # Rewrite README.md and marketplace.json in place
- *   bun run sync:check    # Exit 1 if either file is out of date
+ *   bun run sync          # Rewrite README.md and both plugin manifests in place
+ *   bun run sync:check    # Exit 1 if any of them is out of date
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join, relative } from "node:path"
@@ -15,6 +16,7 @@ const ROOT = join(import.meta.dirname, "..")
 const SKILLS_DIR = join(ROOT, "skills")
 const README_PATH = join(ROOT, "README.md")
 const MARKETPLACE_PATH = join(ROOT, ".claude-plugin", "marketplace.json")
+const CURSOR_PLUGIN_PATH = join(ROOT, ".cursor-plugin", "plugin.json")
 
 const START_MARKER = "<!-- SKILLS_TABLE:START -->"
 const END_MARKER = "<!-- SKILLS_TABLE:END -->"
@@ -205,13 +207,20 @@ if (Array.isArray(marketplace.plugins) && marketplace.plugins[0]) {
 }
 const nextMarketplace = `${JSON.stringify(marketplace, null, 2)}\n`
 
+// 3. Update .cursor-plugin/plugin.json
+const cursorRaw = readFileSync(CURSOR_PLUGIN_PATH, "utf8")
+const cursorPlugin = JSON.parse(cursorRaw)
+cursorPlugin.skills = entries.map((e) => `./${e.relDir}`)
+const nextCursor = `${JSON.stringify(cursorPlugin, null, 2)}\n`
+
 const readmeChanged = nextReadme !== readme
 const marketplaceChanged = nextMarketplace !== marketplaceRaw
+const cursorChanged = nextCursor !== cursorRaw
 
 if (checkOnly) {
-    if (readmeChanged || marketplaceChanged) {
+    if (readmeChanged || marketplaceChanged || cursorChanged) {
         console.error(
-            "Catalog is out of sync. Run `bun run sync` to update README.md and .claude-plugin/marketplace.json.",
+            "Catalog is out of sync. Run `bun run sync` to update README.md, .claude-plugin/marketplace.json and .cursor-plugin/plugin.json.",
         )
         process.exit(1)
     }
@@ -221,8 +230,7 @@ if (checkOnly) {
 
 if (readmeChanged) writeFileSync(README_PATH, nextReadme, "utf8")
 if (marketplaceChanged) writeFileSync(MARKETPLACE_PATH, nextMarketplace, "utf8")
+if (cursorChanged) writeFileSync(CURSOR_PLUGIN_PATH, nextCursor, "utf8")
 
-console.log(
-    `Synced catalog (${entries.length} skill(s))` +
-        (readmeChanged || marketplaceChanged ? " — updated files." : " — already up to date."),
-)
+const anyChanged = readmeChanged || marketplaceChanged || cursorChanged
+console.log(`Synced catalog (${entries.length} skill(s))${anyChanged ? " - updated files." : " - already up to date."}`)

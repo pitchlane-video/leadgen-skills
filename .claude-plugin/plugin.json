@@ -1,7 +1,7 @@
 {
   "name": "pitchlane-leadgen-skills",
-  "version": "1.0.0",
-  "description": "Open-source outbound playbooks and provider skills (Pitchlane, GetLeads.io, Smartlead) for running personalized video cold-outreach campaigns with built-in approval gates.",
+  "version": "1.1.0",
+  "description": "24 open-source outbound playbooks and provider skills (Pitchlane, GetLeads.io, Instantly, Smartlead) for running personalized video cold-outreach campaigns. Pitchlane checks applicable test-video approval state before batch rendering. The skills instruct your agent to ask before paid lead exports, batch renders and sending; these are playbook instructions, not limits Pitchlane enforces.",
   "author": {
     "name": "Pitchlane",
     "email": "support@pitchlane.com"
