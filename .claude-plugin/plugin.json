@@ -10,5 +10,5 @@
   "repository": "https://github.com/pitchlane-video/leadgen-skills",
   "license": "MIT",
   "icon": "./.claude-plugin/icon.png",
-  "privacyPolicyUrl": "https://app.pitchlane.com/privacy"
+  "privacyPolicyUrl": "https://pitchlane.com/legal/privacy-policy"
 }
