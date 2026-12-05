@@ -10,5 +10,19 @@
   "repository": "https://github.com/pitchlane-video/leadgen-skills",
   "license": "MIT",
   "icon": "./.claude-plugin/icon.png",
-  "privacyPolicyUrl": "https://pitchlane.com/legal/privacy-policy"
+  "privacyPolicyUrl": "https://pitchlane.com/legal/privacy-policy",
+  "keywords": [
+    "personalized-video",
+    "video-outreach",
+    "cold-email",
+    "outbound-sales",
+    "lead-generation",
+    "pitchlane",
+    "getleads",
+    "instantly",
+    "smartlead"
+  ],
+  "supportUrl": "https://helpdesk.pitchlane.com",
+  "documentationUrl": "https://skills.pitchlane.com",
+  "termsOfServiceUrl": "https://pitchlane.com/legal/terms-and-conditions"
 }
