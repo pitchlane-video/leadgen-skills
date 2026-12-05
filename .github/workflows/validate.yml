@@ -16,3 +16,5 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun run validate
       - run: bun run sync:check
+      - name: Build the Claude plugin edition
+        run: bun run scripts/build-claude-plugin.ts --out "$RUNNER_TEMP/plugin"
