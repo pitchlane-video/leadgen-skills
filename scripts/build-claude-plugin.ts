@@ -19,7 +19,11 @@
  * The `claude-plugin` workflow runs this on every push to main and commits the
  * result to the `claude-plugin` branch, which the directory tracks.
  *
- * Usage: bun run scripts/build-claude-plugin.ts --out <dir>
+ * With --gemini it also copies gemini-extension.json, which makes the same
+ * folder a Gemini CLI extension (Gemini also loads only skills/<name>/SKILL.md).
+ * The gemini-release workflow packs that folder as the release archive.
+ *
+ * Usage: bun run scripts/build-claude-plugin.ts --out <dir> [--gemini]
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { join, relative } from "node:path"
@@ -31,7 +35,7 @@ const REPO_URL = "https://github.com/pitchlane-video/leadgen-skills"
 const outIdx = process.argv.indexOf("--out")
 const OUT = outIdx > -1 ? process.argv[outIdx + 1] : undefined
 if (!OUT) {
-    console.error("Usage: bun run scripts/build-claude-plugin.ts --out <dir>")
+    console.error("Usage: bun run scripts/build-claude-plugin.ts --out <dir> [--gemini]")
     process.exit(1)
 }
 
@@ -129,6 +133,9 @@ copyFileSync(join(ROOT, ".claude-plugin", "plugin.json"), join(OUT, ".claude-plu
 copyFileSync(join(ROOT, ".claude-plugin", "icon.png"), join(OUT, ".claude-plugin", "icon.png"))
 copyFileSync(join(ROOT, ".mcp.json"), join(OUT, ".mcp.json"))
 copyFileSync(join(ROOT, "LICENSE"), join(OUT, "LICENSE"))
+if (process.argv.includes("--gemini")) {
+    copyFileSync(join(ROOT, "gemini-extension.json"), join(OUT, "gemini-extension.json"))
+}
 writeFileSync(join(OUT, "README.md"), readme(skills))
 for (const skill of skills) {
     mkdirSync(join(OUT, "skills", skill.name), { recursive: true })
