@@ -16,6 +16,13 @@ The plugin declares these remote MCP servers in `.mcp.json`. Each one asks you t
 - Smartlead: `https://mcp.smartlead.ai/mcp`
 - Instantly: `https://mcp.instantly.ai/mcp`
 
+## Data sent outside these MCP servers
+
+- **Prospect websites:** list cleaning (and the campaign checkup that re-runs it) requests each lead's website to confirm it loads, and some playbooks open a prospect's site to take screenshots. These requests go to the prospects' own websites.
+- **DNS and reputation lookups:** the deliverability audit, the Instantly and Smartlead health checks and sender-domain matching look up DNS records for your sending domains through public DNS, and the deliverability audit can check public blocklists such as Spamhaus or MXToolbox. Only your sending domains are looked up.
+
+Lead data otherwise goes only to the MCP servers above. Files the skills write stay in your workspace.
+
 ## Skills
 
 - `getleads-source-leads`
