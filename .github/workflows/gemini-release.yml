@@ -1,0 +1,48 @@
+name: Gemini CLI extension release
+
+# Publishes a GitHub release whose single asset is the flat, Markdown-only
+# edition (scripts/build-claude-plugin.ts --gemini) packed as
+# pitchlane-leadgen-skills.tar.gz. Gemini CLI installs extensions from the
+# latest release's asset, and it loads skills only at skills/<name>/SKILL.md,
+# which the repo root does not have. gemini-extension.json at the repo root is
+# what the extension gallery's crawler discovers.
+#
+# Run it by hand with the version to release (match gemini-extension.json).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 1.1.0 (tagged v<version>)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Check the version matches gemini-extension.json
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          manifest="$(jq -r .version gemini-extension.json)"
+          if [ "$manifest" != "$VERSION" ]; then
+            echo "gemini-extension.json says $manifest, not $VERSION" >&2
+            exit 1
+          fi
+      - name: Build the extension archive
+        run: |
+          bun run scripts/build-claude-plugin.ts --out "$RUNNER_TEMP/pitchlane-leadgen-skills" --gemini
+          tar -czf "$RUNNER_TEMP/pitchlane-leadgen-skills.tar.gz" -C "$RUNNER_TEMP/pitchlane-leadgen-skills" .
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "v${VERSION}" "$RUNNER_TEMP/pitchlane-leadgen-skills.tar.gz" \
+            --target "$GITHUB_SHA" --title "Leadgen Skills v${VERSION}" \
+            --notes "Gemini CLI extension: \`gemini extensions install https://github.com/${GITHUB_REPOSITORY}\`. The archive is the flat, Markdown-only edition of the ${GITHUB_REPOSITORY} skills with gemini-extension.json."
