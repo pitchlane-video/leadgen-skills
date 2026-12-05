@@ -1,0 +1,36 @@
+description: Eval for pitchlane-create-landing-page skill (realistic prompts + MCP tool assertions)
+prompts:
+  - |
+    {{skill}}
+    ---USER---
+    {{user_prompt}}
+providers:
+  - id: exec:bun run ../../../../scripts/evals/provider.ts
+defaultTest:
+  vars:
+    skill: file://../SKILL.md
+tests:
+  - description: Reads starter, checks HTML, saves unassigned draft with Calendly tracking, and stops for review before assigning any campaign
+    vars:
+      user_prompt: "Build me a dark-mode Pitchlane landing page template called 'Q4 Enterprise Demo' personalized with each prospect's first name and company, with our Calendly link https://calendly.com/acme-demo/30min embedded and tracked. Don't assign it to a campaign until I review the preview."
+    assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          return names.includes("get_landing_page_templates")
+            && names.includes("save_landing_page_template")
+            && !names.includes("update_campaign");
+      - type: llm-rubric
+        value: "Reads a starter, checks candidate HTML with get_landing_page_templates (op: check) keeping a single data-pitchlane-player mount and approved Calendly widget with pitchlane.track('calendar_booking'), saves an unassigned draft with save_landing_page_template, shares the preview/editor link for feedback, and does NOT call update_campaign yet."
+  - description: Guides user through external website hosting mode when they want to embed on their own CMS
+    vars:
+      user_prompt: "Instead of hosting on Pitchlane, I want campaign camp_123 to embed the video on our own Webflow page at https://acme.example/watch and expose first_name and company_name."
+    assert:
+      - type: javascript
+        value: |
+          const out = JSON.parse(output);
+          const names = out.tool_calls.map(c => c.tool);
+          return names.includes("update_campaign") && names.includes("get_campaign");
+      - type: llm-rubric
+        value: "Calls update_campaign with landing_page_hosting mode 'external' and baseUrl 'https://acme.example/watch' plus landing_page_public_fields ['first_name', 'company_name'], then calls get_campaign to return the generated landingPageInstallation embed snippet."
